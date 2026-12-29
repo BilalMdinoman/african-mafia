@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFRICAN MAFIA — Private House</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: "#090B0E",
+            panel: "#11151A",
+            elevated: "#1A2027",
+            hairline: "#1E252E",
+            gold: "#C5A15B",
+            ink: "#E5E7EB",
+            muted: "#9299A3",
+            bull: "#22C55E",
+            caution: "#F59E0B",
+            risk: "#EF4444"
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Minimal custom styling strictly for smooth anchor scrolling and subtle tabular discipline */
+    html {
+      scroll-behavior: smooth;
+      background-color: #090B0E;
+      color: #E5E7EB;
+    }
+    body {
+      background-color: #090B0E;
+      color: #E5E7EB;
+      overflow-x: hidden;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-ink font-sans antialiased selection:bg-gold/20 selection:text-ink">
+  <!-- Minimal Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-hairline bg-obsidian/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+      <a href="#top" class="flex items-center gap-3 focus:outline-none">
+        <span class="flex h-7 w-7 items-center justify-center rounded border border-gold/55 bg-panel font-mono text-xs font-medium text-gold">
+          AM
+        </span>
+        <span class="font-mono text-xs font-medium tracking-[0.18em] text-ink">
+          AFRICAN MAFIA
+        </span>
+      </a>
+
+      <nav aria-label="Primary" class="hidden items-center gap-7 text-xs text-muted md:flex">
+        <a href="#charter" class="transition-colors hover:text-ink">The Charter</a>
+        <a href="#desk" class="transition-colors hover:text-ink">The Desk</a>
+        <a href="#wardrobe" class="transition-colors hover:text-ink">Wardrobe &amp; Uniform</a>
+        <a href="#rules" class="transition-colors hover:text-ink">House Rules</a>
+        <a href="#clearance" class="transition-colors hover:text-ink">Clearance</a>
+      </nav>
+
+      <button
+        type="button"
+        data-open-clearance
+        class="rounded border border-hairline bg-panel px-3.5 py-1.5 font-mono text-[11px] tracking-wider text-ink transition-colors hover:border-gold/60 hover:bg-elevated"
+      >
+        Request Clearance
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero / Front Door -->
+    <section class="border-b border-hairline">
+      <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <div class="max-w-2xl space-y-6">
+          <div class="inline-flex items-center gap-2 rounded border border-hairline bg-panel px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-muted">
+            <span class="h-1.5 w-1.5 rounded-full bg-gold"></span>
+            PRIVATE SYNDICATE · CLOSED DOORS
+          </div>
+
+          <h1 class="font-mono text-3xl font-medium tracking-[0.14em] text-ink sm:text-5xl">
+            AFRICAN MAFIA
+          </h1>
+
+          <p class="text-xl font-normal tracking-tight text-ink/95 sm:text-2xl">
+            A private house for serious operators.
+          </p>
+
+          <p class="max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            No public broadcast, no open doors, and no persuasion. Capital moves in quiet rooms
+            among vetted names who build enduring enterprises and answer to permanent books.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              data-open-clearance
+              class="rounded border border-gold/60 bg-elevated px-5 py-2.5 font-mono text-xs tracking-wider text-gold transition-colors hover:border-gold hover:bg-panel"
+            >
+              Request Clearance
+            </button>
+            <a
+              href="#desk"
+              class="rounded border border-hairline bg-panel px-5 py-2.5 font-mono text-xs tracking-wider text-muted transition-colors hover:border-ink/30 hover:text-ink"
+            >
+              Inspect the Desk
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wardrobe & Uniform (The Cut) -->
+    <section id="wardrobe" class="border-b border-hairline">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <div class="flex flex-col justify-between gap-4 border-b border-hairline pb-8 md:flex-row md:items-end">
+          <div class="max-w-2xl space-y-2">
+            <div class="font-mono text-[11px] tracking-[0.16em] text-gold">02B / THE CUT</div>
+            <h2 class="text-xl font-medium tracking-tight text-ink">Wardrobe &amp; Uniform</h2>
+            <p class="text-sm leading-relaxed text-muted">
+              Vintage tailored wool, structured overcoats, and heavyweight dark cotton cut for
+              rooms where presence is established before a word is spoken.
+            </p>
+          </div>
+          <div class="font-mono text-[10px] tracking-[0.14em] text-muted">
+            CLICK ANY PLATE TO INSPECT
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <!-- Plate 01: Tailored Overcoat Portrait -->
+          <figure class="group overflow-hidden rounded border border-hairline bg-panel">
+            <button
+              type="button"
+              data-lookbook-open="0"
+              class="block w-full text-left focus:outline-none"
+              aria-label="Inspect Plate 01: Double-Breasted Overcoat"
+            >
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-obsidian">
+                <svg viewBox="0 0 400 500" class="h-full w-full" role="img" aria-label="Tailored vintage overcoat editorial plate">
+                  <defs>
+                    <linearGradient id="plateGrad1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1A2027" />
+                      <stop offset="55%" stop-color="#11151A" />
+                      <stop offset="100%" stop-color="#090B0E" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="500" fill="url(#plateGrad1)" />
+                  <line x1="28" y1="28" x2="372" y2="28" stroke="#1E252E" stroke-width="1" />
+                  <line x1="28" y1="472" x2="372" y2="472" stroke="#1E252E" stroke-width="1" />
+                  <!-- Architectural silhouette -->
+                  <path d="M126 154 L200 112 L274 154 L302 440 L98 440 Z" fill="#090B0E" stroke="#28313D" stroke-width="1.5" />
+                  <!-- Peak lapels -->
+                  <polygon points="200,118 158,158 192,255 200,195" fill="#1A2027" stroke="#C5A15B" stroke-opacity="0.45" stroke-width="1" />
+                  <polygon points="200,118 242,158 208,255 200,195" fill="#1A2027" stroke="#C5A15B" stroke-opacity="0.45" stroke-width="1" />
+                  <!-- Center seam & buttons -->
+                  <line x1="200" y1="195" x2="200" y2="440" stroke="#1E252E" stroke-width="1.5" />
+                  <circle cx="182" cy="272" r="3" fill="#C5A15B" fill-opacity="0.7" />
+                  <circle cx="218" cy="272" r="3" fill="#C5A15B" fill-opacity="0.7" />
+                  <circle cx="182" cy="322" r="3" fill="#C5A15B" fill-opacity="0.7" />
+                  <circle cx="218" cy="322" r="3" fill="#C5A15B" fill-opacity="0.7" />
+                  <text x="40" y="56" fill="#C5A15B" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">PLATE 01</text>
+                  <text x="360" y="56" text-anchor="end" fill="#9299A3" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">WOOL 620GSM</text>
+                </svg>
+              </div>
+              <figcaption class="border-t border-hairline p-4 space-y-1.5 transition-colors group-hover:bg-elevated/60">
+                <div class="flex items-center justify-between font-mono text-[10px] tracking-wider text-gold">
+                  <span>01 / OVERCOAT</span>
+                  <span class="text-muted">EXPAND</span>
+                </div>
+                <div class="text-sm font-medium text-ink">Archival Double-Breasted Coat</div>
+                <p class="text-xs leading-relaxed text-muted">
+                  Wide peak lapels, heavy charcoal Melton wool, unhurried drape for evening arrivals.
+                </p>
+              </figcaption>
+            </button>
+          </figure>
+
+          <!-- Plate 02: Syndicate Duo Architecture Shot -->
+          <figure class="group overflow-hidden rounded border border-hairline bg-panel">
+            <button
+              type="button"
+              data-lookbook-open="1"
+              class="block w-full text-left focus:outline-none"
+              aria-label="Inspect Plate 02: Syndicate Duo Silhouette"
+            >
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-obsidian">
+                <svg viewBox="0 0 400 500" class="h-full w-full" role="img" aria-label="Syndicate duo architectural lookbook plate">
+                  <defs>
+                    <linearGradient id="plateGrad2" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#11151A" />
+                      <stop offset="100%" stop-color="#090B0E" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="500" fill="url(#plateGrad2)" />
+                  <!-- Colonnade lines -->
+                  <line x1="76" y1="28" x2="76" y2="472" stroke="#1E252E" stroke-width="1" />
+                  <line x1="200" y1="28" x2="200" y2="472" stroke="#1E252E" stroke-width="1" stroke-dasharray="4 6" />
+                  <line x1="324" y1="28" x2="324" y2="472" stroke="#1E252E" stroke-width="1" />
+                  <!-- Two figures -->
+                  <path d="M84 440 L102 182 L148 158 L192 182 L208 440 Z" fill="#1A2027" stroke="#28313D" stroke-width="1.4" />
+                  <path d="M196 440 L212 192 L256 168 L298 192 L316 440 Z" fill="#11151A" stroke="#C5A15B" stroke-opacity="0.35" stroke-width="1.2" />
+                  <line x1="148" y1="158" x2="148" y2="440" stroke="#C5A15B" stroke-opacity="0.3" stroke-width="1" />
+                  <text x="40" y="56" fill="#C5A15B" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">PLATE 02</text>
+                  <text x="360" y="56" text-anchor="end" fill="#9299A3" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">PAIRING</text>
+                </svg>
+              </div>
+              <figcaption class="border-t border-hairline p-4 space-y-1.5 transition-colors group-hover:bg-elevated/60">
+                <div class="flex items-center justify-between font-mono text-[10px] tracking-wider text-gold">
+                  <span>02 / DUO</span>
+                  <span class="text-muted">EXPAND</span>
+                </div>
+                <div class="text-sm font-medium text-ink">Syndicate Duo &amp; Colonnade</div>
+                <p class="text-xs leading-relaxed text-muted">
+                  Coordinated chalk-free suiting and high-collar knitwear built for quiet alignment.
+                </p>
+              </figcaption>
+            </button>
+          </figure>
+
+          <!-- Plate 03: Heavyweight Kit Flat-Lay -->
+          <figure class="group overflow-hidden rounded border border-hairline bg-panel">
+            <button
+              type="button"
+              data-lookbook-open="2"
+              class="block w-full text-left focus:outline-none"
+              aria-label="Inspect Plate 03: Heavyweight Desk Kit"
+            >
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-obsidian">
+                <svg viewBox="0 0 400 500" class="h-full w-full" role="img" aria-label="Heavyweight kit flat-lay editorial plate">
+                  <defs>
+                    <linearGradient id="plateGrad3" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#11151A" />
+                      <stop offset="100%" stop-color="#090B0E" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="500" fill="url(#plateGrad3)" />
+                  <rect x="52" y="96" width="142" height="176" rx="4" fill="#1A2027" stroke="#28313D" stroke-width="1.2" />
+                  <rect x="214" y="96" width="134" height="112" rx="4" fill="#11151A" stroke="#C5A15B" stroke-opacity="0.4" stroke-width="1.2" />
+                  <rect x="214" y="224" width="134" height="174" rx="4" fill="#1A2027" stroke="#1E252E" stroke-width="1.2" />
+                  <rect x="52" y="288" width="142" height="110" rx="4" fill="#11151A" stroke="#1E252E" stroke-width="1.2" />
+                  <circle cx="281" cy="152" r="24" fill="none" stroke="#C5A15B" stroke-opacity="0.65" stroke-width="1.2" />
+                  <text x="40" y="56" fill="#C5A15B" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="3">PLATE 03</text>
+                  <text x="360" y="56" text-anchor="end" fill="#9299A3" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="2">520GSM KIT</text>
+                </svg>
+              </div>
+              <figcaption class="border-t border-hairline p-4 space-y-1.5 transition-colors group-hover:bg-elevated/60">
+                <div class="flex items-center justify-between font-mono text-[10px] tracking-wider text-gold">
+                  <span>03 / FLAT-LAY</span>
+                  <span class="text-muted">EXPAND</span>
+                </div>
+                <div class="text-sm font-medium text-ink">Heavyweight Desk Uniform</div>
+                <p class="text-xs leading-relaxed text-muted">
+                  Boxy loopwheel fleece, brushed calfskin card folio, and brass hardware with zero logos.
+                </p>
+              </figcaption>
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- House Rules -->
+    <section id="rules" class="border-b border-hairline bg-panel/40">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <div class="max-w-xl space-y-2">
+          <div class="font-mono text-[11px] tracking-[0.16em] text-gold">03 / DISCIPLINE</div>
+          <h2 class="text-xl font-medium tracking-tight text-ink">House Rules</h2>
+        </div>
+
+        <ol class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <li class="rounded border border-hairline bg-panel p-6 space-y-3">
+            <div class="font-mono text-xs text-gold">01</div>
+            <h3 class="text-sm font-medium text-ink">Discretion is absolute.</h3>
+            <p class="text-xs leading-relaxed text-muted sm:text-sm">
+              Names, allocations, internal notes, and room discussions remain inside the house.
+              Nothing is screenshots-for-content or public commentary.
+            </p>
+          </li>
+
+          <li class="rounded border border-hairline bg-panel p-6 space-y-3">
+            <div class="font-mono text-xs text-gold">02</div>
+            <h3 class="text-sm font-medium text-ink">Verification precedes noise.</h3>
+            <p class="text-xs leading-relaxed text-muted sm:text-sm">
+              Capital moves only after structure, liquidity, and invalidation are checked. Speed
+              without discipline is treated as exposure.
+            </p>
+          </li>
+
+          <li class="rounded border border-hairline bg-panel p-6 space-y-3">
+            <div class="font-mono text-xs text-gold">03</div>
+            <h3 class="text-sm font-medium text-ink">The books remain permanent.</h3>
+            <p class="text-xs leading-relaxed text-muted sm:text-sm">
+              Every fill, stop, and exit is entered on the ledger. Wins are not embellished and
+              losses are not erased.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Standing & Entry (Clearance) -->
+    <section id="clearance">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
+        <div class="rounded border border-hairline bg-panel p-6 sm:p-10">
+          <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="font-mono text-[11px] tracking-[0.16em] text-gold">04 / CLEARANCE</div>
+              <h2 class="text-2xl font-medium tracking-tight text-ink">Standing &amp; Entry</h2>
+              <p class="max-w-xl text-sm leading-relaxed text-muted">
+                Founding seats are limited and subject to review. Remittance alone does not guarantee
+                admission, and membership grants access to the house and desk—never a promise of
+                returns.
+              </p>
+
+              <div class="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
+                <div class="rounded border border-hairline bg-obsidian p-4">
+                  <div class="font-mono text-[10px] tracking-wider text-muted">INITIATION</div>
+                  <div class="mt-1 font-mono text-lg font-medium text-ink tabular">₦10,000</div>
+                  <div class="mt-0.5 text-xs text-muted">One-time seat onboarding</div>
+                </div>
+                <div class="rounded border border-hairline bg-obsidian p-4">
+                  <div class="font-mono text-[10px] tracking-wider text-muted">STANDING DUES</div>
+                  <div class="mt-1 font-mono text-lg font-medium text-ink tabular">
+                    ₦5,000 <span class="text-xs font-normal text-muted">/ month</span>
+                  </div>
+                  <div class="mt-0.5 text-xs text-muted">Ongoing desk &amp; room maintenance</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4 rounded border border-hairline bg-obsidian p-6">
+              <div class="space-y-2">
+                <div class="font-mono text-[10px] tracking-wider text-muted">DISCLOSURE</div>
+                <p class="text-xs leading-relaxed text-muted">
+                  No returns are promised or implied. Digital asset trading carries total loss of
+                  principal. Proceed only with capital you can govern independently.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-open-clearance
+                class="w-full rounded border border-gold/60 bg-elevated px-4 py-3 font-mono text-xs tracking-wider text-gold transition-colors hover:border-gold hover:bg-panel"
+              >
+                Request Clearance
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quiet Footer -->
+  <footer class="border-t border-hairline bg-panel/60">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-muted sm:flex-row sm:items-center sm:px-8">
+      <div class="flex items-center gap-2.5 font-mono text-[11px]">
+        <span class="text-gold">AM</span>
+        <span>AFRICAN MAFIA</span>
+        <span class="text-hairline">/</span>
+        <span>Private syndicate standing</span>
+      </div>
+      <div class="font-mono text-[11px] tabular">
+        &copy; <span id="year">2026</span> AFRICAN MAFIA. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Request Clearance Modal -->
+  <div
+    id="clearance-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="clearance-title"
+  >
+    <div class="w-full max-w-md rounded border border-hairline bg-panel p-6 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-hairline pb-4">
+        <div>
+          <div class="font-mono text-[10px] tracking-[0.14em] text-gold">CLEARANCE REVIEW</div>
+          <h3 id="clearance-title" class="mt-1 text-base font-medium text-ink">Request Clearance</h3>
+        </div>
+        <button
+          type="button"
+          id="close-clearance"
+          aria-label="Close modal"
+          class="rounded border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-muted hover:text-ink"
+        >
+          ESC
+        </button>
+      </div>
+
+      <form id="clearance-form" class="mt-5 space-y-4">
+        <div>
+          <label for="handle-input" class="block font-mono text-[10px] tracking-wider text-muted">
+            HANDLE OR DIRECT CONTACT
+          </label>
+          <input
+            id="handle-input"
+            type="text"
+            required
+            placeholder="@operator or direct channel"
+            class="mt-1.5 w-full rounded border border-hairline bg-obsidian px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-gold/60 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="focus-select" class="block font-mono text-[10px] tracking-wider text-muted">
+            PRIMARY FOCUS AREA
+          </label>
+          <select
+            id="focus-select"
+            class="mt-1.5 w-full rounded border border-hairline bg-obsidian px-3 py-2 font-mono text-xs text-ink focus:border-gold/60 focus:outline-none"
+          >
+            <option value="Charter & Private Ventures">Charter &amp; Private Ventures</option>
+            <option value="Solana Desk & Night Wire">Solana Desk &amp; Night Wire</option>
+            <option value="Both — Full Syndicate Standing">Both — Full Syndicate Standing</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="note-input" class="block font-mono text-[10px] tracking-wider text-muted">
+            BRIEF STANDING NOTE (OPTIONAL)
+          </label>
+          <textarea
+            id="note-input"
+            rows="3"
+            placeholder="Background, referral, or operating discipline."
+            class="mt-1.5 w-full rounded border border-hairline bg-obsidian px-3 py-2 text-xs text-ink placeholder:text-muted/60 focus:border-gold/60 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <p class="font-mono text-[10px] leading-relaxed text-muted">
+          Non-binding inquiry. Terms remain ₦10,000 initiation and ₦5,000 / month standing dues upon
+          review.
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancel-clearance"
+            class="rounded border border-hairline bg-obsidian px-4 py-2 font-mono text-xs text-muted hover:text-ink"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="rounded border border-gold/60 bg-elevated px-4 py-2 font-mono text-xs text-gold hover:border-gold"
+          >
+            Submit Inquiry
+          </button>
+        </div>
+  <!-- Lookbook Lightbox Modal -->
+  <div
+    id="lookbook-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lookbook-title"
+  >
+    <div class="w-full max-w-2xl rounded border border-hairline bg-panel p-6 shadow-2xl">
+      <div class="flex items-start justify-between border-b border-hairline pb-4">
+        <div>
+          <div id="lookbook-code" class="font-mono text-[10px] tracking-[0.16em] text-gold">PLATE 01</div>
+          <h3 id="lookbook-title" class="mt-1 text-lg font-medium text-ink">Archival Double-Breasted Coat</h3>
+        </div>
+        <button
+          type="button"
+          id="close-lookbook"
+          class="rounded border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-muted hover:text-ink"
+        >
+          ESC
+        </button>
+      </div>
+      <div id="lookbook-stage" class="mt-5 overflow-hidden rounded border border-hairline bg-obsidian p-4"></div>
+      <p id="lookbook-notes" class="mt-4 text-xs leading-relaxed text-muted sm:text-sm"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Year sync
+      const yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(Math.max(2026, new Date().getUTCFullYear()));
+      }
+
+      // Desk section switcher: Charter View vs Desk Sample
+      const tabs = document.querySelectorAll("[data-view-tab]");
+      const charterView = document.getElementById("view-charter");
+      const sampleView = document.getElementById("view-sample");
+      const switchSampleBtn = document.querySelector("[data-switch-sample]");
+
+      function setDeskView(mode) {
+        const isSample = mode === "sample";
+        if (charterView) charterView.classList.toggle("hidden", isSample);
+        if (sampleView) sampleView.classList.toggle("hidden", !isSample);
+
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute("data-view-tab") === mode;
+          tab.setAttribute("aria-selected", String(active));
+          tab.classList.toggle("bg-elevated", active);
+          tab.classList.toggle("text-ink", active);
+          tab.classList.toggle("text-muted", !active);
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          setDeskView(tab.getAttribute("data-view-tab"));
+        });
+      });
+
+      if (switchSampleBtn) {
+        switchSampleBtn.addEventListener("click", () => setDeskView("sample"));
+      }
+
+      // Request Clearance modal logic
+      const modal = document.getElementById("clearance-modal");
+      const form = document.getElementById("clearance-form");
+      const confirmedBox = document.getElementById("clearance-confirmed");
+      const summaryEl = document.getElementById("confirmation-summary");
+      const handleInput = document.getElementById("handle-input");
+      const focusSelect = document.getElementById("focus-select");
+
+      function openModal() {
+        if (!modal) return;
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        if (handleInput) handleInput.focus();
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+
+      document.querySelectorAll("[data-open-clearance]").forEach((btn) => {
+        btn.addEventListener("click", openModal);
+      });
+
+      const closeBtn = document.getElementById("close-clearance");
+      const cancelBtn = document.getElementById("cancel-clearance");
+      const doneBtn = document.getElementById("done-clearance");
+
+      if (closeBtn) closeBtn.addEventListener("click", closeModal);
+      if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+      if (doneBtn) {
+        doneBtn.addEventListener("click", () => {
+          closeModal();
+          if (form) {
+            form.reset();
+            form.classList.remove("hidden");
+          }
+          if (confirmedBox) confirmedBox.classList.add("hidden");
+        });
+      }
+
+      if (modal) {
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) closeModal();
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+          closeModal();
+        }
+      });
+
+      if (form) {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const handle = handleInput ? handleInput.value.trim() : "";
+          const focus = focusSelect ? focusSelect.value : "Charter & Private Ventures";
+          if (!handle) return;
+
+          if (summaryEl) {
+            summaryEl.textContent = `Recorded non-binding clearance request for ${handle} under "${focus}".`;
+          }
+          form.classList.add("hidden");
+          if (confirmedBox) confirmedBox.classList.remove("hidden");
+        });
+      }
+
+      // Lookbook lightbox logic
+      const lookbookPlates = [
+        {
+          code: "PLATE 01 / OVERCOAT",
+          title: "Archival Double-Breasted Coat",
+          notes: "Constructed in 620gsm charcoal Melton with structured shoulders, horn buttons, and understated gold-tone interior piping. Reserved for formal house appearances."
+        },
+        {
+          code: "PLATE 02 / DUO",
+          title: "Syndicate Duo & Colonnade",
+          notes: "Paired vintage tailoring and matte fine-gauge knits proportioned for calm movement across private offices and late-night briefings."
+        },
+        {
+          code: "PLATE 03 / FLAT-LAY",
+          title: "Heavyweight Desk Uniform",
+          notes: "520gsm garment-dyed fleece paired with archival leather goods and brass hardware. No exterior shouting—only weight and finish."
+        }
+      ];
+
+      const lbModal = document.getElementById("lookbook-modal");
+      const lbCode = document.getElementById("lookbook-code");
+      const lbTitle = document.getElementById("lookbook-title");
+      const lbStage = document.getElementById("lookbook-stage");
+      const lbNotes = document.getElementById("lookbook-notes");
+      const closeLbBtn = document.getElementById("close-lookbook");
+
+      function openLookbook(index) {
+        const item = lookbookPlates[index] || lookbookPlates[0];
+        const sourceSvg = document.querySelectorAll('[data-lookbook-open] svg')[index];
+        if (!lbModal || !sourceSvg) return;
+
+        if (lbCode) lbCode.textContent = item.code;
+        if (lbTitle) lbTitle.textContent = item.title;
+        if (lbNotes) lbNotes.textContent = item.notes;
+        if (lbStage) {
+          lbStage.innerHTML = "";
+          const clone = sourceSvg.cloneNode(true);
+          clone.classList.remove("h-full", "w-full");
+          clone.style.width = "100%";
+          clone.style.maxHeight = "380px";
+          clone.style.display = "block";
+          lbStage.appendChild(clone);
+        }
+
+        lbModal.classList.remove("hidden");
+        lbModal.classList.add("flex");
+      }
+
+      function closeLookbook() {
+        if (!lbModal) return;
+        lbModal.classList.add("hidden");
+        lbModal.classList.remove("flex");
+      }
+
+      document.querySelectorAll("[data-lookbook-open]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-lookbook-open")) || 0;
+          openLookbook(idx);
+        });
+      });
+
+      if (closeLbBtn) closeLbBtn.addEventListener("click", closeLookbook);
+      if (lbModal) {
+        lbModal.addEventListener("click", (event) => {
+          if (event.target === lbModal) closeLookbook();
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && lbModal && !lbModal.classList.contains("hidden")) {
+          closeLookbook();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
