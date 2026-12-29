@@ -1,21 +1,55 @@
-(function () {
+﻿(function () {
   'use strict';
 
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var menuBtn = document.getElementById('edMenuBtn');
-  var mobileNav = document.getElementById('edMobileNav');
-
-  if (menuBtn && mobileNav) {
-    menuBtn.addEventListener('click', function () {
-      var open = mobileNav.hidden;
-      mobileNav.hidden = !open;
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  function fmtClock(tz) {
+    return new Date().toLocaleTimeString('en-US', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
     });
-    mobileNav.querySelectorAll('a').forEach(function (link) {
+  }
+
+  function updateClocks() {
+    var map = [
+      ['ed-clock-lag', 'Africa/Lagos'],
+      ['ed-clock-nbo', 'Africa/Nairobi'],
+      ['ed-clock-dxb', 'Asia/Dubai']
+    ];
+    map.forEach(function (pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) {
+        var code = pair[0].replace('ed-clock-', '').toUpperCase();
+        el.textContent = code + ' ' + fmtClock(pair[1]);
+      }
+    });
+  }
+  updateClocks();
+  setInterval(updateClocks, 1000);
+
+  var menuBtn = document.getElementById('edMenuBtn');
+  var curtain = document.getElementById('edNavCurtain');
+  var open = false;
+
+  function setMenu(next) {
+    open = next;
+    if (!curtain || !menuBtn) return;
+    curtain.classList.toggle('is-open', open);
+    curtain.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.textContent = open ? '( Close )' : '( Menu )';
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  if (menuBtn && curtain) {
+    menuBtn.addEventListener('click', function () {
+      setMenu(!open);
+    });
+    curtain.querySelectorAll('.ed-nav-link').forEach(function (link) {
       link.addEventListener('click', function () {
-        mobileNav.hidden = true;
-        menuBtn.setAttribute('aria-expanded', 'false');
+        setMenu(false);
       });
     });
   }
@@ -62,7 +96,6 @@
     if (!bd) return;
     bd.classList.add('is-open');
     bd.setAttribute('aria-hidden', 'false');
-    if (mobileNav) mobileNav.hidden = true;
     var first = bd.querySelector('input, button, textarea, select');
     if (first) first.focus();
   }
@@ -97,7 +130,7 @@
       document.querySelectorAll('.ed-modal-backdrop.is-open').forEach(function (bd) {
         closeModal(bd.id);
       });
-      if (mobileNav) mobileNav.hidden = true;
+      setMenu(false);
     }
   });
 
