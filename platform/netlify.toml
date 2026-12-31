@@ -1,5 +1,6 @@
+# Used when Netlify "Base directory" = platform (recommended in UI).
 [build]
-  command = "npm install --include=dev && npm run build:netlify"
+  command = "npm ci --include=dev && npm run build:netlify"
   publish = ".next"
 
 [[plugins]]
@@ -8,3 +9,4 @@
 [build.environment]
   NODE_VERSION = "20"
   NEXT_TELEMETRY_DISABLED = "1"
+  NPM_CONFIG_PRODUCTION = "false"
