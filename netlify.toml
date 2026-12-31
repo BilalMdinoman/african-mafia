@@ -1,11 +1,12 @@
-# African Mafia — single Netlify site (public landing + private desk)
+# Repo root — Netlify builds the Next app in /platform
 [build]
   base = "platform"
-  command = "npm run build:netlify"
-  publish = ".next"
+  command = "npm install --include=dev && npm run build:netlify"
+  publish = "platform/.next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
 [build.environment]
   NODE_VERSION = "20"
+  NEXT_TELEMETRY_DISABLED = "1"
