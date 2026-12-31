@@ -1,24 +1,13 @@
-# African Mafia — public landing
+# African Mafia
 
-**Continue work:** read [`CURRENT-STATE.md`](./CURRENT-STATE.md) first (done vs next, URLs, Night Wire model).
+Official public landing and private desk ship together in **`platform/`** (single Netlify site).
 
-Static editorial landing page. Deployed via GitHub Pages.
+| | |
+|---|---|
+| **GitHub** | [BilalMdinoman/african-mafia](https://github.com/BilalMdinoman/african-mafia) |
+| **Deploy** | Netlify → base directory **`platform`** (or use root `netlify.toml`) |
+| **Local** | `cd platform && npm run dev` → http://127.0.0.1:3000/ |
 
-Local preview:
+Root `index.html` / `assets/` mirror `platform/public/` for editing; **deploy uses `platform/public`** only.
 
-```bash
-python -m http.server 8790 --directory .
-```
-
-Open `http://127.0.0.1:8790/index.html`
-
-Private desk (Next.js in `platform/`):
-
-```bash
-cd platform
-cp .env.local.example .env.local   # fill Supabase keys
-npm install
-npm run dev
-```
-
-Open `http://127.0.0.1:3000/login` — clearance form on the landing posts to `http://127.0.0.1:3000/api/clearance` during local dev.
+Visual deploy guide: `African-Mafia-Netlify-Deploy.html`

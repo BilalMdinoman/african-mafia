@@ -1,0 +1,11 @@
+# African Mafia — single Netlify site (public landing + private desk)
+[build]
+  base = "platform"
+  command = "npm run build:netlify"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "20"

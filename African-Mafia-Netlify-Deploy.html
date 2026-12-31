@@ -1,40 +1,36 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><title>Deploy desk on Netlify</title>
+<html lang="en"><head><meta charset="utf-8"/><title>One repo · Netlify</title>
 <style>
 body{margin:0;font-family:system-ui;background:#090b0e;color:#e5e7eb;line-height:1.5}
 .wrap{max-width:720px;margin:0 auto;padding:1.5rem}
-h1{color:#c9a227;font-size:1.4rem}
+h1{color:#c9a227;font-size:1.35rem}
 .card{background:#11151a;border:1px solid #1e252e;border-radius:12px;padding:1rem;margin:1rem 0}
-.ok{color:#34d399}.warn{color:#fbbf24}
-ol{color:#9ca3af}code{color:#fde68a;font-size:.82rem}
+.ok{color:#34d399}ol{color:#9ca3af}code{color:#fde68a;font-size:.82rem}
+.diagram{font-size:.85rem;color:#9ca3af;margin:.75rem 0}
+.box{display:inline-block;padding:.35rem .5rem;border:1px solid #1e252e;border-radius:8px;margin:.15rem}
 </style></head><body><div class="wrap">
-<h1>Yes — Netlify works for Grok ingest</h1>
-<p class="ok">Your Next.js app + <code>/api/ingest/grok/report</code> runs on Netlify. No ngrok needed.</p>
-<p>Landing stays on <strong>GitHub Pages</strong>. Desk + APIs live on <strong>Netlify</strong> (different URL).</p>
-<div class="card"><h2>1 · GitHub</h2>
-<ol><li>Push <code>platform/</code> folder to <code>bilalmdinoman/african-mafia</code> (no <code>.env.local</code>, no PASTE-THIS files).</li></ol></div>
-<div class="card"><h2>2 · Netlify new site</h2>
+<h1>Merged site — deploy from GitHub</h1>
+<p class="ok">Public landing + desk + Grok API = <strong>one</strong> Netlify app.</p>
+<div class="diagram">
+<span class="box">github.com/BilalMdinoman/african-mafia</span> →
+<span class="box">Netlify</span> →
+<span class="box">/</span> landing ·
+<span class="box">/login</span> ·
+<span class="box">/api/ingest/grok/report</span>
+</div>
+<div class="card"><h2>Netlify</h2>
 <ol>
-<li><a href="https://app.netlify.com" style="color:#38bdf8">app.netlify.com</a> → Add new site → Import from GitHub</li>
-<li>Repo: <strong>african-mafia</strong></li>
-<li>Base directory: <strong>platform</strong></li>
-<li>Build command: <strong>npm run build:netlify</strong> (in <code>netlify.toml</code> already)</li>
+<li>Import repo <strong>african-mafia</strong></li>
+<li>Base directory: leave default if root <code>netlify.toml</code> is used (<code>base = platform</code>), OR set <strong>platform</strong> manually</li>
+<li>Add env vars from <code>platform/.env.local</code> (Supabase, GROK_INGEST_SECRET, NEXT_PUBLIC_APP_URL = your Netlify URL)</li>
 <li>Deploy</li>
 </ol></div>
-<div class="card"><h2>3 · Netlify env vars</h2>
-<p>Copy from <code>platform/.env.local</code>:</p>
-<code style="display:block;white-space:pre-wrap">NEXT_PUBLIC_SUPABASE_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY
-SUPABASE_SERVICE_ROLE_KEY
-GROK_INGEST_SECRET
-NEXT_PUBLIC_APP_URL=https://YOUR-SITE.netlify.app
-CLEARANCE_CORS_ORIGINS=https://bilalmdinoman.github.io,https://bilalmdinoman.github.io/african-mafia</code>
-<p class="warn">Add LiveKit vars only if you use meetings on production.</p></div>
-<div class="card"><h2>4 · Landing page</h2>
-<p>In <code>index.html</code> replace <code>REPLACE-WITH-YOUR-NETLIFY-SITE</code> with your real Netlify subdomain. Push to GitHub → Pages updates clearance form.</p></div>
-<div class="card"><h2>5 · Grok Bot</h2>
-<p>Paste to Grok:</p>
-<code style="display:block">Update routine "African Mafia — submit token report". Outbound POST URL: https://YOUR-SITE.netlify.app/api/ingest/grok/report — keep same Bearer secret.</code>
+<div class="card"><h2>After deploy</h2>
+<p>Grok outbound URL:</p>
+<code>https://YOUR-SITE.netlify.app/api/ingest/grok/report</code>
+<p style="margin-top:.75rem">Clearance form on <strong>/</strong> uses same origin — no separate desk URL.</p>
 </div>
-<p class="warn">C: drive was almost full — free space before <code>npm run build</code> locally.</p>
+<div class="card"><h2>Local test</h2>
+<code>cd platform && npm run dev</code> → open <code>http://127.0.0.1:3000/</code>
+</div>
 </div></body></html>

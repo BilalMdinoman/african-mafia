@@ -262,12 +262,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
   <script>
-    // Production: set your Netlify desk URL. Local dev: override in browser console or use 127.0.0.1 below.
-    window.AM_DESK_ORIGIN = window.AM_DESK_ORIGIN || "https://REPLACE-WITH-YOUR-NETLIFY-SITE.netlify.app";
     window.AM_CLEARANCE_API =
       window.AM_CLEARANCE_API ||
-      (window.AM_DESK_ORIGIN.indexOf("REPLACE-WITH") === -1
-        ? window.AM_DESK_ORIGIN + "/api/clearance"
+      (window.location.port === "3000" || !window.location.hostname.match(/localhost|127\.0\.0\.1/)
+        ? window.location.origin + "/api/clearance"
         : "http://127.0.0.1:3000/api/clearance");
   </script>
   <script src="assets/js/main.js?v=6"></script>
