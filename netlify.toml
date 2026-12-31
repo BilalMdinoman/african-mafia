@@ -1,8 +1,8 @@
 # Repo root — Netlify builds the Next app in /platform
 [build]
   base = "platform"
-  command = "npm install --include=dev && npm run build:netlify"
-  publish = "platform/.next"
+  command = "npm ci --include=dev && npm run build:netlify"
+  publish = ".next"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
@@ -10,3 +10,4 @@
 [build.environment]
   NODE_VERSION = "20"
   NEXT_TELEMETRY_DISABLED = "1"
+  NPM_CONFIG_PRODUCTION = "false"
