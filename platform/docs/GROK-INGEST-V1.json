@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AfricanMafiaGrokReportV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "network",
+    "mint",
+    "symbol",
+    "name",
+    "grade",
+    "desk",
+    "aiBrief",
+    "researchedAt"
+  ],
+  "properties": {
+    "provider": { "const": "grok" },
+    "providerVersion": { "type": "string", "maxLength": 64 },
+    "externalId": { "type": "string", "maxLength": 200 },
+    "network": { "const": "solana" },
+    "mint": { "type": "string", "minLength": 32, "maxLength": 48 },
+    "symbol": { "type": "string", "minLength": 1, "maxLength": 16 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "grade": { "enum": ["A", "B", "C", "D"] },
+    "desk": { "enum": ["BUY", "WATCH", "PASS"] },
+    "aiBrief": { "type": "string", "minLength": 10, "maxLength": 4000 },
+    "gradeNote": { "type": "string", "maxLength": 500 },
+    "supportingPoints": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "maxLength": 400 }
+    },
+    "riskPoints": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "maxLength": 400 }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mintAuthorityDisabled": { "type": "boolean" },
+        "freezeAuthorityDisabled": { "type": "boolean" },
+        "lpLockedPercent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "top10HolderPercent": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      }
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "researchedAt": { "type": "string", "format": "date-time" },
+    "sourceUrls": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "type": "string", "format": "uri", "maxLength": 500 }
+    }
+  }
+}

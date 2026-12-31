@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AFRICAN MAFIA — Private House</title>
   <meta name="description" content="A private house for serious operators. No public broadcast, no open doors—vetted names, permanent books." />
-  <link rel="stylesheet" href="assets/css/site.css?v=4" />
+  <link rel="stylesheet" href="assets/css/site.css?v=5" />
 </head>
 <body class="editorial">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -224,7 +224,7 @@
         <p class="mono">Recorded</p>
         <p id="clearanceSummary"></p>
         <p class="mono" style="margin-top: 12px; font-size: 10px; text-transform: none; letter-spacing: 0;">
-          Queued on this device until house intake is connected to the backend.
+          Received by house intake when the desk API is reachable.
         </p>
       </div>
     </div>
@@ -261,6 +261,15 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-  <script src="assets/js/main.js?v=4"></script>
+  <script>
+    // Production: set your Netlify desk URL. Local dev: override in browser console or use 127.0.0.1 below.
+    window.AM_DESK_ORIGIN = window.AM_DESK_ORIGIN || "https://REPLACE-WITH-YOUR-NETLIFY-SITE.netlify.app";
+    window.AM_CLEARANCE_API =
+      window.AM_CLEARANCE_API ||
+      (window.AM_DESK_ORIGIN.indexOf("REPLACE-WITH") === -1
+        ? window.AM_DESK_ORIGIN + "/api/clearance"
+        : "http://127.0.0.1:3000/api/clearance");
+  </script>
+  <script src="assets/js/main.js?v=6"></script>
 </body>
 </html>

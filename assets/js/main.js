@@ -134,6 +134,10 @@
     }
   });
 
+  var clearanceApi =
+    (typeof window !== 'undefined' && window.AM_CLEARANCE_API) ||
+    'http://127.0.0.1:3000/api/clearance';
+
   var clearanceForm = document.getElementById('clearanceForm');
   if (clearanceForm) {
     clearanceForm.addEventListener('submit', function (e) {
@@ -141,6 +145,7 @@
       var err = document.getElementById('clearanceError');
       var ok = document.getElementById('clearanceSuccess');
       var summary = document.getElementById('clearanceSummary');
+      var submitBtn = clearanceForm.querySelector('button[type="submit"]');
       var handleInput = clearanceForm.handle;
       var handle = handleInput ? handleInput.value.trim() : '';
       var focus = clearanceForm.focus ? clearanceForm.focus.value : '';
@@ -157,28 +162,57 @@
       var payload = {
         handle: handle,
         focus: focus,
-        note: clearanceForm.note ? clearanceForm.note.value.trim() : '',
-        submittedAt: new Date().toISOString()
+        note: clearanceForm.note ? clearanceForm.note.value.trim() : ''
       };
 
-      try {
-        var queue = JSON.parse(localStorage.getItem('am-clearance-queue') || '[]');
-        queue.push(payload);
-        localStorage.setItem('am-clearance-queue', JSON.stringify(queue));
-      } catch (storageErr) {
-        console.warn('Clearance queue not persisted', storageErr);
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting…';
       }
 
-      if (summary) {
-        summary.textContent =
-          'Recorded non-binding clearance request for ' +
-          handle +
-          ' under "' +
-          focus +
-          '".';
-      }
-      clearanceForm.hidden = true;
-      if (ok) ok.classList.add('is-visible');
+      fetch(clearanceApi, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (res) {
+          return res.json().then(function (data) {
+            return { ok: res.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok) {
+            throw new Error((result.data && result.data.error) || 'Submission failed.');
+          }
+          if (summary) {
+            summary.textContent =
+              'Recorded non-binding clearance request for ' +
+              handle +
+              ' under "' +
+              focus +
+              '". Reference ' +
+              (result.data.id || 'queued') +
+              '.';
+          }
+          var noteEl = ok ? ok.querySelector('p.mono:last-of-type') : null;
+          if (noteEl) {
+            noteEl.textContent = 'Received by house intake. Review is manual — not a guarantee of admission.';
+          }
+          clearanceForm.hidden = true;
+          if (ok) ok.classList.add('is-visible');
+        })
+        .catch(function (submitErr) {
+          if (err) {
+            err.textContent =
+              submitErr.message ||
+              'Could not reach house intake. Try again or use your direct channel.';
+            err.classList.add('is-visible');
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Inquiry';
+          }
+        });
     });
   }
 })();

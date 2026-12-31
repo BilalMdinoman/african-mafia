@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+:root {
+  --desk-bg: #090a0f;
+  --desk-bg-elevated: #11131a;
+  --desk-surface: #0b0d12;
+  --desk-accent: #10b981;
+  --desk-accent-bright: #34d399;
+  --desk-accent-muted: rgba(16, 185, 129, 0.12);
+  --desk-accent-border: rgba(16, 185, 129, 0.35);
+  --desk-accent-text: #a7f3d0;
+  --desk-accent-glow: rgba(16, 185, 129, 0.55);
+  --desk-text: #f4f4f5;
+  --am-surface: #090b0e;
+  --am-panel: #11151a;
+  --am-elevated: #1a2027;
+  --am-hairline: #1e252e;
+  --am-gold: #c5a15b;
+  --am-ink: #e5e7eb;
+  --am-meta: #9299a3;
+  --am-positive: #22c55e;
+  --am-caution: #f59e0b;
+  --am-risk: #ef4444;
+}
+
+[data-desk-theme="mafia-gold"] {
+  --desk-bg: #08080a;
+  --desk-bg-elevated: #101012;
+  --desk-surface: #141418;
+  --desk-accent: #d4af37;
+  --desk-accent-bright: #eab308;
+  --desk-accent-muted: rgba(212, 175, 55, 0.15);
+  --desk-accent-border: rgba(212, 175, 55, 0.35);
+  --desk-accent-text: #f5e6b8;
+  --desk-accent-glow: rgba(234, 179, 8, 0.45);
+}
+
+[data-desk-theme="desk-emerald"] {
+  --desk-bg: #090a0f;
+  --desk-bg-elevated: #11131a;
+  --desk-surface: #0b0d12;
+  --desk-accent: #10b981;
+  --desk-accent-bright: #34d399;
+  --desk-accent-muted: rgba(16, 185, 129, 0.12);
+  --desk-accent-border: rgba(16, 185, 129, 0.35);
+  --desk-accent-text: #a7f3d0;
+  --desk-accent-glow: rgba(16, 185, 129, 0.55);
+}
+
+[data-desk-theme="midnight-cobalt"] {
+  --desk-bg: #080b14;
+  --desk-bg-elevated: #0d1220;
+  --desk-surface: #0a0f1a;
+  --desk-accent: #3b82f6;
+  --desk-accent-bright: #60a5fa;
+  --desk-accent-muted: rgba(59, 130, 246, 0.14);
+  --desk-accent-border: rgba(59, 130, 246, 0.38);
+  --desk-accent-text: #bfdbfe;
+  --desk-accent-glow: rgba(59, 130, 246, 0.5);
+}
+
+[data-desk-theme="stealth-monochrome"] {
+  --desk-bg: #09090b;
+  --desk-bg-elevated: #111113;
+  --desk-surface: #0c0c0e;
+  --desk-accent: #e4e4e7;
+  --desk-accent-bright: #fafafa;
+  --desk-accent-muted: rgba(228, 228, 231, 0.1);
+  --desk-accent-border: rgba(228, 228, 231, 0.28);
+  --desk-accent-text: #f4f4f5;
+  --desk-accent-glow: rgba(228, 228, 231, 0.35);
+}
+
+@theme inline {
+  --color-am-surface: var(--am-surface);
+  --color-am-panel: var(--am-panel);
+  --color-am-elevated: var(--am-elevated);
+  --color-am-hairline: var(--am-hairline);
+  --color-am-gold: var(--am-gold);
+  --color-am-ink: var(--am-ink);
+  --color-am-meta: var(--am-meta);
+  --color-am-positive: var(--am-positive);
+  --color-am-caution: var(--am-caution);
+  --color-am-risk: var(--am-risk);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains);
+}
+
+body {
+  background: var(--am-surface);
+  color: var(--am-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+body {
+  letter-spacing: -0.02em;
+}
+
+.desk-shell-main {
+  background-image:
+    linear-gradient(var(--am-hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--am-hairline) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(to bottom, black 0%, black 70%, transparent 100%);
+}
+
+.desk-stat-tile {
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.desk-stat-tile:hover {
+  border-color: color-mix(in srgb, var(--am-gold) 35%, var(--am-hairline));
+  transform: translateY(-1px);
+}
+
+.desk-nav-link {
+  position: relative;
+  letter-spacing: 0.12em;
+}
+
+.desk-nav-index {
+  color: var(--am-gold);
+  margin-right: 0.5rem;
+  opacity: 0.85;
+}
+
+.desk-mobile-nav {
+  animation: deskDrop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+
+@keyframes deskDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.desk-menu-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 18px;
+}
+
+.desk-menu-icon span {
+  display: block;
+  height: 1px;
+  background: var(--am-ink);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.desk-menu-icon.is-open span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.desk-menu-icon.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.desk-menu-icon.is-open span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.desk-demo-ribbon {
+  display: flex;
+  gap: 2rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--am-hairline);
+  padding: 0.5rem 0;
+  margin-bottom: 1.5rem;
+  color: var(--am-meta);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  animation: deskTicker 22s linear infinite;
+}
+
+@keyframes deskTicker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.desk-section-head h1 {
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.desk-feed-row + .desk-feed-row {
+  margin-top: 0.5rem;
+}
+
+.desk-table-wrap {
+  overflow-x: auto;
+}
+
+.desk-table-wrap table {
+  min-width: 640px;
+}
+
+.desk-chat-bubble {
+  animation: deskFadeIn 0.45s ease backwards;
+}
+
+@keyframes deskFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
