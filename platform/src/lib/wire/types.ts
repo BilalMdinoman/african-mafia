@@ -51,4 +51,6 @@ export type WireToken = TokenRow & {
   lpLockedPct: string;
   /** When true, chart/trades are illustrative anchors from live price */
   marketAnchored?: boolean;
+  /** Solana pool for live OHLC (Dex / GeckoTerminal) */
+  pairAddress?: string;
 };

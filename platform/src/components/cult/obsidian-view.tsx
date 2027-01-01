@@ -19,10 +19,18 @@ import {
   Pencil,
 } from "lucide-react";
 import { useDeskOperator } from "@/components/desk/desk-operator-context";
-import { operatorBadge, operatorCultName, operatorInitials } from "@/lib/desk-operator";
+import {
+  operatorBadge,
+  operatorCultAuthorLabel,
+  operatorCultName,
+  operatorInitials,
+} from "@/lib/desk-operator";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { detectReyInvoke } from "@/lib/cult/rey/triggers";
+import { useCultPersistence } from "./use-cult-persistence";
 
 const AI_AUTHOR = "REY";
+const REY_AVATAR = "/rey-avatar.svg";
 
 const BENTO_SHELL =
   "flex h-[calc(100vh-88px)] min-h-[420px] max-w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[var(--desk-bg-elevated)]/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md";
@@ -38,8 +46,8 @@ const DEFAULT_CHANNELS: DeskChannel[] = [
 
 const DEFAULT_UNREAD: Record<string, number> = {
   general: 0,
-  "solana-desk": 2,
-  "alpha-calls": 1,
+  "solana-desk": 0,
+  "alpha-calls": 0,
   "intel-terminal": 0,
 };
 
@@ -57,79 +65,17 @@ type CultMessage = {
   reactions?: Record<string, number>;
 };
 
-const MEMBERS = [
-  { id: "k", name: "K · Lagos", badge: "LAG", status: "Scanning Raydium", online: true },
-  { id: "s", name: "S · Nairobi", badge: "NBO", status: "In Desk", online: true },
-  { id: "m", name: "M · Dubai", badge: "DXB", status: "In Desk", online: true },
-  { id: "you", name: "You · Operator #7", badge: "ADMIN", status: "Comms lead", online: true },
-];
-
 const AUTHOR_STYLE: Record<string, { badge: string; gradient: string }> = {
-  "LAG · K": { badge: "LAG", gradient: "from-amber-500 to-orange-600" },
-  "NBO · S": { badge: "NBO", gradient: "from-emerald-500 to-teal-600" },
-  "DXB · M": { badge: "DXB", gradient: "from-sky-500 to-indigo-600" },
-  YOU: { badge: "ADMIN", gradient: "from-violet-500 to-fuchsia-600" },
-};
-
-const INITIAL_MESSAGES: CultMessage[] = [
-  {
-    id: "m1",
-    author: "LAG · K",
-    time: "04:08",
-    text: "Wire pushed three new mints. Only JUP passes liquidity gate.",
-    kind: "text",
-  },
-  {
-    id: "m2",
-    author: "NBO · S",
-    time: "04:02",
-    text: "Keeping size small until regime confirms. No hero entries.",
-    kind: "text",
-  },
-  {
-    id: "m3",
-    author: "DXB · M",
-    time: "03:51",
-    text: "MOB flagged — holder cluster looks synthetic. Pass.",
-    kind: "text",
-    replyTo: {
-      id: "m1",
-      author: "LAG · K",
-      preview: "Wire pushed three new mints…",
-    },
-  },
-  {
-    id: "m4",
-    author: "YOU",
-    time: "03:44",
-    text: "Copy. Bagman updated. Watching NUIT only above $3.2M mcap.",
-    kind: "text",
-    isYou: true,
-  },
-  {
-    id: "m-grok",
-    author: AI_AUTHOR,
-    time: "04:09",
-    text: "Desk summary — JUP only major passes liquidity gate tonight.",
-    kind: "grok",
-    grokBullets: [
-      "JUP: Grade A · depth $14.1M · desk BUY lane intact.",
-      "BONK: WATCH — size small; profit-taking risk into SOL strength.",
-      "MOB / NUIT: micro-cap volatility; MOB PASS, NUIT mcap gate $3.2M.",
-    ],
-  },
-];
-
-const DEFAULT_PIN = {
-  id: "m1",
-  author: "ADMIN",
-  text: "No hero entries until regime confirms RISK-ON. Log all fills to Bagman before Cult debate.",
+  YOU: { badge: "YOU", gradient: "from-violet-500 to-fuchsia-600" },
+  REY: { badge: "REY", gradient: "from-violet-500 to-cyan-400" },
 };
 
 const msgEnter = {
   hidden: { opacity: 0, y: 8 },
   show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const } },
 };
+
+const CULT_EMOJI = ["🔥", "✓", "👀", "😂", "💰", "🎯", "👏", "🙏", "💎", "🫡"];
 
 function nowTime() {
   const d = new Date();
@@ -243,15 +189,6 @@ function ReyHighlightOverlay({ value }: { value: string }) {
   );
 }
 
-function parseReyQuery(text: string) {
-  const m = text.match(/^@rey\s+([\s\S]+)/i);
-  return m?.[1]?.trim() ?? "";
-}
-
-function isReySummon(text: string) {
-  return /^@rey\b/i.test(text.trim());
-}
-
 function slugChannel(name: string) {
   return name
     .trim()
@@ -264,7 +201,10 @@ export function CultObsidianView() {
   const operator = useDeskOperator();
   const youBadge = operatorBadge(operator);
   const youName = operatorCultName(operator);
+  const youAuthorLabel = operatorCultAuthorLabel(operator);
   const youInitials = operatorInitials(operator);
+  const [emojiPickerMsgId, setEmojiPickerMsgId] = useState<string | null>(null);
+  const canModerateCult = operator.role === "founder" || operator.role === "admin";
 
   const [channels, setChannels] = useState<DeskChannel[]>(DEFAULT_CHANNELS);
   const [channel, setChannel] = useState("general");
@@ -273,8 +213,29 @@ export function CultObsidianView() {
   const [newChannelName, setNewChannelName] = useState("");
   const [mobileChannelsOpen, setMobileChannelsOpen] = useState(false);
   const [mobileMembersOpen, setMobileMembersOpen] = useState(false);
-  const [messages, setMessages] = useState<CultMessage[]>(INITIAL_MESSAGES);
-  const [pinned, setPinned] = useState<typeof DEFAULT_PIN | null>(DEFAULT_PIN);
+  const {
+    messages: persistedMessages,
+    persistMessage,
+    removeMessage,
+    loading: cultLoading,
+    setMessages,
+    reload,
+  } = useCultPersistence(channel);
+  const messages = persistedMessages as CultMessage[];
+  const [pinned, setPinned] = useState<{ id: string; author: string; text: string } | null>(null);
+
+  const roster = useMemo(
+    () => [
+      {
+        id: "you",
+        name: youName,
+        badge: youBadge,
+        status: "On desk",
+        online: true,
+      },
+    ],
+    [youBadge, youName],
+  );
   const [pinCollapsed, setPinCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQ, setSearchQ] = useState("");
@@ -349,7 +310,7 @@ export function CultObsidianView() {
   function deleteChannel(id: string) {
     const ch = channels.find((c) => c.id === id);
     if (!ch?.custom) return;
-    if (!window.confirm(`Delete #${ch.label}? This cannot be undone in demo mode.`)) return;
+    if (!window.confirm(`Delete #${ch.label}? This cannot be undone.`)) return;
     setChannels((prev) => prev.filter((c) => c.id !== id));
     setUnread((u) => {
       const next = { ...u };
@@ -365,52 +326,202 @@ export function CultObsidianView() {
     setMobileChannelsOpen(false);
   }
 
-  function simulateReyReply(question: string) {
+  function streamReyBullets(
+    bullets: string[],
+    onDone?: (final: string[], grokId: string) => void,
+  ) {
     if (grokStreamRef.current) clearInterval(grokStreamRef.current);
-    setGrokTyping(true);
-    const bullets = [
-      `Query parsed: "${question.slice(0, 80)}${question.length > 80 ? "…" : ""}"`,
-      "Wire sync: 5 reports live · JUP BUY · BONK/WATCH · MOB PASS.",
-      "Risk: keep size ≤1% book until Social Club regime flips RISK-ON.",
-    ];
     const grokId = `grok-${Date.now()}`;
-    window.setTimeout(() => {
-      setGrokTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: grokId,
-          author: AI_AUTHOR,
-          time: nowTime(),
-          text: bullets[0] ?? "",
-          kind: "grok",
-          grokBullets: [bullets[0] ?? ""],
-        },
-      ]);
-      let step = 1;
-      grokStreamRef.current = setInterval(() => {
-        step += 1;
-        const nextBullets = bullets.slice(0, Math.min(bullets.length, step));
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === grokId
-              ? {
-                  ...m,
-                  grokBullets: nextBullets,
-                  text: nextBullets[0] ?? m.text,
-                }
-              : m,
-          ),
-        );
-        if (step >= bullets.length) {
-          if (grokStreamRef.current) clearInterval(grokStreamRef.current);
-          grokStreamRef.current = null;
-        }
-      }, 420);
-    }, 700);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: grokId,
+        author: AI_AUTHOR,
+        time: nowTime(),
+        text: bullets[0] ?? "",
+        kind: "grok",
+        grokBullets: bullets[0] ? [bullets[0]] : [],
+      },
+    ]);
+    let step = bullets[0] ? 1 : 0;
+    grokStreamRef.current = setInterval(() => {
+      step += 1;
+      const nextBullets = bullets.slice(0, Math.min(bullets.length, step));
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === grokId
+            ? {
+                ...m,
+                grokBullets: nextBullets,
+                text: nextBullets[0] ?? m.text,
+              }
+            : m,
+        ),
+      );
+      if (step >= bullets.length) {
+        if (grokStreamRef.current) clearInterval(grokStreamRef.current);
+        grokStreamRef.current = null;
+        onDone?.(bullets, grokId);
+      }
+    }, 420);
   }
 
-  function sendMessage() {
+  async function requestReyReply(
+    question: string,
+    opts?: { triggerType?: string; triggerMessageId?: string },
+  ) {
+    if (grokStreamRef.current) clearInterval(grokStreamRef.current);
+    setGrokTyping(true);
+
+    try {
+      const res = await fetch("/api/cult/rey", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          channelId: channel,
+          triggerType: opts?.triggerType ?? "mention",
+          triggerMessageId: opts?.triggerMessageId,
+        }),
+      });
+      let data = (await res.json().catch(() => ({}))) as {
+        bullets?: string[];
+        error?: string;
+        reason?: string;
+        messageId?: string | null;
+        jobId?: string;
+        async?: boolean;
+      };
+      if (res.ok && data.reason === "already_handled") {
+        setGrokTyping(false);
+        void reload();
+        return;
+      }
+
+      if (!res.ok) {
+        setGrokTyping(false);
+        void reload();
+        const why =
+          data.error === "Sign in required"
+            ? "Session expired — open /login, sign in again, then retry @rey."
+            : (data.error ?? "Could not start REY. Refresh the page and try again.");
+        streamReyBullets([why], (_final, grokId) => {
+          setMessages((prev) => prev.filter((m) => m.id !== grokId));
+        });
+        return;
+      }
+
+      if (data.async && data.jobId) {
+        const deadline = Date.now() + 90_000;
+        let gotJob = false;
+        while (Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 450));
+          const poll = await fetch(`/api/cult/rey/job/${data.jobId}`, { credentials: "same-origin" });
+          if (poll.status === 401) {
+            setGrokTyping(false);
+            void reload();
+            streamReyBullets(
+              ["Sign-in lost while REY was thinking — check Cult again after you log in."],
+              (_f, id) => setMessages((prev) => prev.filter((m) => m.id !== id)),
+            );
+            return;
+          }
+          const job = (await poll.json().catch(() => ({}))) as {
+            status?: string;
+            bullets?: string[];
+            messageId?: string | null;
+            error?: string;
+          };
+          if (job.status === "done") {
+            data = { bullets: job.bullets ?? [], messageId: job.messageId ?? null };
+            gotJob = true;
+            break;
+          }
+          if (job.status === "failed") {
+            setGrokTyping(false);
+            void reload();
+            streamReyBullets(
+              [job.error ?? "REY could not finish this reply. Try @rey once more."],
+              (_f, id) => setMessages((prev) => prev.filter((m) => m.id !== id)),
+            );
+            return;
+          }
+        }
+        if (!gotJob) {
+          setGrokTyping(false);
+          void reload();
+          return;
+        }
+      }
+
+      const bullets = data.bullets?.length ? data.bullets : [];
+      if (!bullets.length) {
+        setGrokTyping(false);
+        void reload();
+        return;
+      }
+
+      const alreadySaved = Boolean(data.messageId);
+      streamReyBullets(bullets, (final, grokId) => {
+        setGrokTyping(false);
+        if (alreadySaved) {
+          setMessages((prev) => prev.filter((m) => m.id !== grokId));
+          void reload();
+          return;
+        }
+        void persistMessage({
+          authorLabel: "REY",
+          body: final[0] ?? "",
+          kind: "grok",
+          grokBullets: final,
+          replaceStreamingId: grokId,
+        });
+      });
+    } catch {
+      setGrokTyping(false);
+      void reload();
+      streamReyBullets(["Network error — check local server and try again."], (_f, id) =>
+        setMessages((prev) => prev.filter((m) => m.id !== id)),
+      );
+    }
+  }
+
+  function maybeAutoParticipate(triggerMessageId: string) {
+    void fetch("/api/cult/rey/participate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ channelId: channel, triggerMessageId }),
+    }).then(async (res) => {
+      const data = (await res.json().catch(() => ({}))) as {
+        participated?: boolean;
+        bullets?: string[];
+      };
+      if (res.ok && data.participated && data.bullets?.length) {
+        setGrokTyping(true);
+        const alreadySaved = Boolean(
+          (data as { messageId?: string | null }).messageId,
+        );
+        streamReyBullets(data.bullets, (final, grokId) => {
+          setGrokTyping(false);
+          if (alreadySaved) {
+            setMessages((prev) => prev.filter((m) => m.id !== grokId));
+            void reload();
+            return;
+          }
+          void persistMessage({
+            authorLabel: "REY",
+            body: final[0] ?? "",
+            kind: "grok",
+            grokBullets: final,
+            replaceStreamingId: grokId,
+          });
+        });
+      }
+    });
+  }
+
+  async function sendMessage() {
     const text = draft.trim();
     if (!text && !pendingImage) return;
 
@@ -423,57 +534,40 @@ export function CultObsidianView() {
       return;
     }
 
-    const reySummon = isReySummon(text);
-    const reyQuestion = reySummon ? parseReyQuery(text) : "";
+    const replyPayload = replyTo
+      ? { id: replyTo.id, author: replyTo.author, preview: replyTo.text.slice(0, 48) }
+      : undefined;
+
+    const reyHit = text ? detectReyInvoke(text, replyPayload) : null;
 
     if (pendingImage) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `img-${Date.now()}`,
-          author: "YOU",
-          time: nowTime(),
-          text: text || "Desk chart attachment",
-          kind: "image",
-          isYou: true,
-          imageUrl: pendingImage,
-          replyTo: replyTo
-            ? { id: replyTo.id, author: replyTo.author, preview: replyTo.text.slice(0, 48) }
-            : undefined,
-        },
-      ]);
+      await persistMessage({
+        authorLabel: youAuthorLabel,
+        body: text || "Desk chart attachment",
+        kind: "image",
+        imageUrl: pendingImage.startsWith("http") ? pendingImage : undefined,
+        replyTo: replyPayload,
+      });
       setPendingImage(null);
-    } else if (reySummon && reyQuestion) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `you-${Date.now()}`,
-          author: "YOU",
-          time: nowTime(),
-          text,
-          kind: "text",
-          isYou: true,
-          replyTo: replyTo
-            ? { id: replyTo.id, author: replyTo.author, preview: replyTo.text.slice(0, 48) }
-            : undefined,
-        },
-      ]);
-      simulateReyReply(reyQuestion);
+    } else if (reyHit?.invoke) {
+      const messageId = await persistMessage({
+        authorLabel: youAuthorLabel,
+        body: text,
+        kind: "text",
+        replyTo: replyPayload,
+      });
+      void requestReyReply(reyHit.question, {
+        triggerType: reyHit.trigger,
+        triggerMessageId: messageId ?? undefined,
+      });
     } else if (text) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `you-${Date.now()}`,
-          author: "YOU",
-          time: nowTime(),
-          text,
-          kind: "text",
-          isYou: true,
-          replyTo: replyTo
-            ? { id: replyTo.id, author: replyTo.author, preview: replyTo.text.slice(0, 48) }
-            : undefined,
-        },
-      ]);
+      const messageId = await persistMessage({
+        authorLabel: youAuthorLabel,
+        body: text,
+        kind: "text",
+        replyTo: replyPayload,
+      });
+      if (messageId) maybeAutoParticipate(messageId);
     }
 
     setDraft("");
@@ -482,18 +576,11 @@ export function CultObsidianView() {
 
   function sendVoiceNote() {
     const secs = Math.max(1, recSecs || 4);
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `voice-${Date.now()}`,
-        author: "YOU",
-        time: nowTime(),
-        text: "Voice note",
-        kind: "voice",
-        isYou: true,
-        voiceSecs: secs,
-      },
-    ]);
+    void persistMessage({
+      authorLabel: youAuthorLabel,
+      body: `Voice note · ${secs}s`,
+      kind: "voice",
+    });
     setRecording(false);
     setRecSecs(0);
   }
@@ -506,14 +593,25 @@ export function CultObsidianView() {
   }
 
   function react(msgId: string, emoji: string) {
+    if (msgId.startsWith("grok-")) return;
+    let nextReactions: Record<string, number> | undefined;
     setMessages((prev) =>
       prev.map((m) => {
         if (m.id !== msgId) return m;
-        const reactions = { ...m.reactions };
+        const reactions = { ...(m.reactions ?? {}) };
         reactions[emoji] = (reactions[emoji] ?? 0) + 1;
+        nextReactions = reactions;
         return { ...m, reactions };
       }),
     );
+    setEmojiPickerMsgId(null);
+    if (nextReactions) {
+      void fetch(`/api/cult/messages/${msgId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reactions: nextReactions }),
+      });
+    }
   }
 
   function pinMessage(msg: CultMessage) {
@@ -616,7 +714,7 @@ export function CultObsidianView() {
 
   const membersList = (
     <ul className="space-y-1 overflow-y-auto p-2">
-      {MEMBERS.map((m) => (
+      {roster.map((m) => (
         <li key={m.id} className="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-white/[0.03]">
           <MemberAvatar
             label={m.badge}
@@ -662,7 +760,7 @@ export function CultObsidianView() {
               className="flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] text-zinc-400"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              4 online
+              {roster.length} online
             </button>
           </div>
 
@@ -672,7 +770,7 @@ export function CultObsidianView() {
                 # {channelLabel}
               </h1>
               <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-600">
-                Cleared members · 4 online
+                Cleared members · {roster.length} online
               </p>
             </div>
             <button
@@ -746,6 +844,16 @@ export function CultObsidianView() {
           ) : null}
 
           <div ref={feedRef} className="flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-4">
+            {visibleMessages.length === 0 ? (
+              <div className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-6 py-10 text-center">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                  {cultLoading ? "Loading channel…" : "No messages yet"}
+                </p>
+                <p className="mt-2 max-w-sm text-sm text-zinc-600">
+                  Messages stay in the house after refresh. Only you or the founder can delete your posts.
+                </p>
+              </div>
+            ) : null}
             {visibleMessages.map((msg) => {
               const style = AUTHOR_STYLE[msg.author] ?? {
                 badge: "AI",
@@ -777,8 +885,8 @@ export function CultObsidianView() {
                           : style.gradient
                     }
                     online={memberOnline || alignYou}
-                    initials={alignYou ? youInitials : isAi ? "RE" : style.badge.slice(0, 1)}
-                    imageUrl={alignYou ? operator.avatarUrl : null}
+                    initials={alignYou ? youInitials : isAi ? undefined : style.badge.slice(0, 1)}
+                    imageUrl={alignYou ? operator.avatarUrl : isAi ? REY_AVATAR : null}
                   />
 
                   <div className={`relative max-w-[min(100%,520px)] ${alignYou ? "items-end" : ""}`}>
@@ -796,8 +904,11 @@ export function CultObsidianView() {
                             <button
                               key={emo}
                               type="button"
-                              className="rounded px-1.5 py-1 text-xs hover:bg-white/[0.06]"
-                              onClick={() => react(msg.id, emo)}
+                              className="touch-manipulation rounded px-2 py-1.5 text-base hover:bg-white/[0.06] active:scale-95"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                react(msg.id, emo);
+                              }}
                               aria-label={`React ${emo}`}
                             >
                               {emo}
@@ -805,8 +916,9 @@ export function CultObsidianView() {
                           ))}
                           <button
                             type="button"
-                            className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200"
-                            onClick={() => {
+                            className="touch-manipulation rounded p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200"
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setReplyTo(msg);
                               textareaRef.current?.focus();
                             }}
@@ -816,40 +928,61 @@ export function CultObsidianView() {
                           </button>
                           <button
                             type="button"
-                            className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-amber-200"
-                            onClick={() => pinMessage(msg)}
+                            className="touch-manipulation rounded p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-amber-200"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              pinMessage(msg);
+                            }}
                             aria-label="Pin"
                           >
                             <Pin className="h-3.5 w-3.5" />
                           </button>
                           {msg.isYou ? (
-                            <>
-                              <button
-                                type="button"
-                                className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200"
-                                onClick={() => {
-                                  setEditingId(msg.id);
-                                  setDraft(msg.text);
-                                  textareaRef.current?.focus();
-                                }}
-                                aria-label="Edit"
-                              >
-                                <Pencil className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-rose-300"
-                                onClick={() => setMessages((prev) => prev.filter((m) => m.id !== msg.id))}
-                                aria-label="Delete"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              className="rounded p-1 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingId(msg.id);
+                                setDraft(msg.text);
+                                textareaRef.current?.focus();
+                              }}
+                              aria-label="Edit"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          ) : null}
+                          {msg.isYou || canModerateCult ? (
+                            <button
+                              type="button"
+                              className="touch-manipulation rounded p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-rose-300"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (
+                                  !msg.isYou &&
+                                  canModerateCult &&
+                                  !window.confirm("Remove this message from the channel?")
+                                ) {
+                                  return;
+                                }
+                                void removeMessage(msg.id);
+                              }}
+                              aria-label="Delete"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           ) : null}
                           <button
                             type="button"
-                            className="rounded p-1 text-zinc-400 hover:bg-white/[0.06]"
-                            aria-label="More reactions"
+                            className={`touch-manipulation rounded p-1.5 hover:bg-white/[0.06] ${
+                              emojiPickerMsgId === msg.id ? "text-amber-200" : "text-zinc-400"
+                            }`}
+                            aria-label="Stickers and reactions"
+                            aria-expanded={emojiPickerMsgId === msg.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEmojiPickerMsgId((id) => (id === msg.id ? null : msg.id));
+                            }}
                           >
                             <Smile className="h-3.5 w-3.5" />
                           </button>
@@ -857,13 +990,38 @@ export function CultObsidianView() {
                       ) : null}
                     </AnimatePresence>
 
+                    {emojiPickerMsgId === msg.id ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className={`mb-2 flex max-w-[min(100%,280px)] flex-wrap gap-1 rounded-xl border border-white/[0.1] bg-[#0B0D12]/98 p-2 shadow-lg ${
+                          alignYou ? "ml-auto justify-end" : ""
+                        }`}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {CULT_EMOJI.map((emo) => (
+                          <button
+                            key={`pick-${emo}`}
+                            type="button"
+                            className="touch-manipulation rounded-lg px-2 py-1.5 text-lg active:scale-95 hover:bg-white/[0.08]"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              react(msg.id, emo);
+                            }}
+                          >
+                            {emo}
+                          </button>
+                        ))}
+                      </motion.div>
+                    ) : null}
+
                     <div
                       className={`flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider ${
                         alignYou ? "justify-end" : ""
                       }`}
                     >
                       <span className="text-[var(--desk-text)]">
-                        {alignYou ? youName : msg.author}
+                        {alignYou ? youAuthorLabel : msg.author}
                       </span>
                       <span className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[9px] uppercase text-zinc-500">
                         {alignYou ? youBadge : isAi ? "REY" : style.badge}
@@ -897,7 +1055,7 @@ export function CultObsidianView() {
                         <div>
                           <span className="mb-2 inline-flex items-center gap-1 rounded-md border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-violet-200">
                             <Sparkles className="h-3 w-3" />
-                            REY · desk AI
+                            REY · House Companion
                           </span>
                           {msg.grokBullets && msg.grokBullets.length > 0 ? (
                             <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-zinc-200">
@@ -1080,7 +1238,7 @@ export function CultObsidianView() {
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={onComposerKeyDown}
                   rows={1}
-                  placeholder={`Message #${channelLabel} · @rey for desk intel`}
+                  placeholder={`Message #${channelLabel} · @rey to chat with REY`}
                   className="relative z-[1] max-h-32 w-full resize-none bg-transparent px-2 py-2 text-sm leading-relaxed text-transparent caret-[var(--desk-text)] placeholder:text-zinc-600 focus:outline-none"
                 />
               </div>

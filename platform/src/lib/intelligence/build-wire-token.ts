@@ -60,6 +60,7 @@ function unavailableWireToken(report: ReportRow): WireToken {
     lpLockedPct:
       sec?.lpLockedPercent != null ? formatPercentPlain(sec.lpLockedPercent) : "—",
     marketAnchored: false,
+    pairAddress: undefined,
   };
 }
 
@@ -106,5 +107,6 @@ export function buildWireTokenFromReport(report: ReportRow): WireToken {
     lpLockedPct:
       sec?.lpLockedPercent != null ? formatPercentPlain(sec.lpLockedPercent) : "—",
     marketAnchored: true,
+    pairAddress: snap.pairAddress,
   };
 }

@@ -107,7 +107,7 @@ export type FxQuote = {
 };
 
 export type BagmanLedgerPayload = {
-  source: "database" | "demonstration";
+  source: "database";
   currentMemberId: string;
   positions: OpenPosition[];
   closedTrades: ClosedTrade[];

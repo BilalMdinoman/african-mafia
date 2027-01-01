@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { fetchUsdNgnRate } from "./fx";
-import { getDemonstrationLedger } from "./demo-ledger";
+import { getEmptyLedger } from "./empty-ledger";
 import type { BagmanLedgerPayload, DisplayCurrency, FxQuote } from "./types";
 
 export type BagmanPageData = {
@@ -13,6 +13,7 @@ export type BagmanPageData = {
 export async function getBagmanPageData(): Promise<BagmanPageData> {
   const fx = await fetchUsdNgnRate();
   let savedCurrency: DisplayCurrency | null = null;
+  let currentMemberId = "local-member";
 
   if (hasSupabaseEnv()) {
     try {
@@ -21,6 +22,7 @@ export async function getBagmanPageData(): Promise<BagmanPageData> {
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
+        currentMemberId = user.id;
         const { data: prefs } = await supabase
           .from("bagman_user_prefs")
           .select("display_currency")
@@ -29,15 +31,14 @@ export async function getBagmanPageData(): Promise<BagmanPageData> {
         if (prefs?.display_currency === "USD" || prefs?.display_currency === "NGN") {
           savedCurrency = prefs.display_currency;
         }
-        // Live ledger queries will attach here when positions table is populated.
       }
     } catch {
-      /* fall through to demonstration */
+      /* empty ledger */
     }
   }
 
   return {
-    ledger: getDemonstrationLedger(),
+    ledger: getEmptyLedger(currentMemberId),
     fx,
     savedCurrency,
   };

@@ -18,9 +18,10 @@ export async function GET() {
     .select(
       `
       id, amount, status, sender_name, transaction_reference, transaction_hash, submitted_at, rejection_reason,
+      receipt_storage_path,
       invoices (
         invoice_reference, currency, amount, invoice_type,
-        membership_applications ( application_reference, full_name, email, status )
+        membership_applications ( id, application_reference, full_name, email, status )
       )
     `,
     )

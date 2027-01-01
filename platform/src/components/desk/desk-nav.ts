@@ -24,9 +24,3 @@ export function currentDeskTitle(pathname: string) {
   const item = DESK_NAV.find((n) => navActive(pathname, n.href));
   return item?.title ?? "Desk";
 }
-
-export const DEMO_NOTICES = [
-  { id: "n1", time: "04:12", title: "Clearance", body: "New inquiry from @delta_ops." },
-  { id: "n2", time: "03:58", title: "Night Wire", body: "Agent surfaced $WIF variant." },
-  { id: "n3", time: "03:41", title: "Member", body: "Operator #7 marked cleared." },
-] as const;

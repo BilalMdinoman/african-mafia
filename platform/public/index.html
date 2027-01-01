@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AFRICAN MAFIA — Private House</title>
   <meta name="description" content="A private house for serious operators. No public broadcast, no open doors—vetted names, permanent books." />
-  <link rel="stylesheet" href="assets/css/site.css?v=5" />
+  <link rel="stylesheet" href="assets/css/site.css?v=7" />
 </head>
 <body class="editorial">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -19,7 +19,11 @@
       <span id="ed-clock-nbo">NBO —:--</span>
       <span id="ed-clock-dxb">DXB —:--</span>
     </div>
-    <button type="button" class="ed-menu-btn" id="edMenuBtn" aria-expanded="false" aria-controls="edNavCurtain">( Menu )</button>
+    <div class="ed-header-actions">
+      <a class="ed-header-signin mono ed-cta-join ed-header-join" href="/apply" style="display:{{AM_JOIN_DISPLAY}}">Join</a>
+      <a class="ed-header-signin mono ed-cta-signin" href="{{AM_SIGN_HREF}}" data-label-desk="Desk">{{AM_SIGN_LABEL}}</a>
+      <button type="button" class="ed-menu-btn" id="edMenuBtn" aria-expanded="false" aria-controls="edNavCurtain">( Menu )</button>
+    </div>
   </header>
 
   <nav class="ed-nav-curtain" id="edNavCurtain" aria-label="Primary" hidden>
@@ -28,7 +32,10 @@
       <a href="#desk" class="ed-nav-link"><span class="ed-nav-index">( 01 )</span> The Desk</a>
       <a href="#wardrobe" class="ed-nav-link"><span class="ed-nav-index">( 02 )</span> Wardrobe &amp; Uniform</a>
       <a href="#rules" class="ed-nav-link"><span class="ed-nav-index">( 03 )</span> House Rules</a>
-      <a href="#clearance" class="ed-nav-link"><span class="ed-nav-index">( 04 )</span> Clearance</a>
+      <a href="#admission" class="ed-nav-link"><span class="ed-nav-index">( 04 )</span> Admission</a>
+      <a href="/apply" class="ed-nav-link ed-cta-join" style="display:{{AM_JOIN_DISPLAY}}"><span class="ed-nav-index">( 05 )</span> Join the house</a>
+      <a href="/reports" class="ed-nav-link"><span class="ed-nav-index">( 06 )</span> Night Wire</a>
+      <a href="{{AM_SIGN_HREF}}" class="ed-nav-link ed-cta-signin" data-label-desk="Desk"><span class="ed-nav-index">( 07 )</span> {{AM_SIGN_LABEL}}</a>
     </div>
   </nav>
 
@@ -47,7 +54,8 @@
           who build enduring enterprises and answer to permanent books.
         </p>
         <div class="ed-cta-row">
-          <button type="button" class="btn-gold" data-open-modal="modalClearance">Request Clearance</button>
+          <a href="/apply" class="btn-gold ed-cta-join" style="display:{{AM_JOIN_DISPLAY}}">Join the house</a>
+          <a href="{{AM_SIGN_HREF}}" class="btn-ghost ed-cta-signin" data-label-desk="Open desk">{{AM_SIGN_LABEL}}</a>
           <a href="#desk" class="btn-ghost">Inspect the Desk</a>
         </div>
         <div class="ed-trust">
@@ -155,12 +163,13 @@
       </div>
     </section>
 
-    <section class="ed-banner ed-reveal" id="clearance">
-      <div class="mono">04 — CLEARANCE</div>
+    <section class="ed-banner ed-reveal" id="admission">
+      <div class="mono">04 — ADMISSION</div>
       <h2>Standing &amp; Entry</h2>
       <p id="desk">
-        Founding seats are limited and subject to review. Remittance alone does not guarantee admission, and membership
-        grants access to the house and desk—never a promise of returns.
+        Founding seats are limited and subject to review. Admission is one path: apply, receive an invoice, remit
+        initiation and standing dues, then activate your credentials. Remittance alone does not guarantee admission.
+        Membership grants access to the house and desk—never a promise of returns.
       </p>
       <div class="ed-fees">
         <div class="ed-fee">
@@ -174,7 +183,10 @@
           <p class="mono" style="margin: 8px 0 0; font-size: 10px; text-transform: none; letter-spacing: 0;">Ongoing desk &amp; room maintenance</p>
         </div>
       </div>
-      <button type="button" class="btn-gold" style="margin-top: 32px;" data-open-modal="modalClearance">Request Clearance</button>
+      <div class="ed-cta-row" style="margin-top: 32px;">
+        <a href="/apply" class="btn-gold ed-cta-join" style="display:{{AM_JOIN_DISPLAY}}">Join the house</a>
+        <a href="{{AM_SIGN_HREF}}" class="btn-ghost ed-cta-signin" data-label-desk="Open desk">{{AM_SIGN_LABEL}}</a>
+      </div>
     </section>
   </main>
 
@@ -190,45 +202,8 @@
     <span class="mono">AFRICAN MAFIA — Private syndicate standing</span>
     <span class="ed-status mono"><span class="ed-status-dot" aria-hidden="true"></span> Closed doors</span>
     <span class="mono">© 2026 AFRICAN MAFIA. All rights reserved.</span>
+    <span class="mono" id="edBuildTag" style="color:var(--am-meta);font-size:10px;">{{AM_FOOTER_TAG}}</span>
   </footer>
-
-  <div class="ed-modal-backdrop" id="modalClearance" aria-hidden="true" role="dialog" aria-labelledby="clearanceTitle">
-    <div class="ed-modal ed-modal-wrap">
-      <button type="button" class="ed-modal-close mono" data-close-modal="modalClearance">( Close )</button>
-      <h3 id="clearanceTitle">Request Clearance</h3>
-      <p class="mono">CLEARANCE REVIEW</p>
-      <form id="clearanceForm" novalidate>
-        <div class="ed-field">
-          <label class="mono" for="handle">Handle or direct contact</label>
-          <input id="handle" name="handle" type="text" autocomplete="off" placeholder="@operator or direct channel" required />
-        </div>
-        <div class="ed-field">
-          <label class="mono" for="focus">Primary focus area</label>
-          <select id="focus" name="focus">
-            <option value="Charter &amp; Private Ventures">Charter &amp; Private Ventures</option>
-            <option value="Solana Desk &amp; Night Wire">Solana Desk &amp; Night Wire</option>
-            <option value="Both — Full Syndicate Standing">Both — Full Syndicate Standing</option>
-          </select>
-        </div>
-        <div class="ed-field">
-          <label class="mono" for="note">Brief standing note (optional)</label>
-          <textarea id="note" name="note" placeholder="Background, referral, or operating discipline."></textarea>
-        </div>
-        <p class="mono" style="font-size: 10px; line-height: 1.5; text-transform: none; letter-spacing: 0;">
-          Non-binding inquiry. Terms remain ₦10,000 initiation and ₦5,000 per month standing dues upon review.
-        </p>
-        <p class="ed-form-error" id="clearanceError" role="alert"></p>
-        <button type="submit" class="btn-gold">Submit Inquiry</button>
-      </form>
-      <div class="ed-form-success" id="clearanceSuccess" role="status">
-        <p class="mono">Recorded</p>
-        <p id="clearanceSummary"></p>
-        <p class="mono" style="margin-top: 12px; font-size: 10px; text-transform: none; letter-spacing: 0;">
-          Received by house intake when the desk API is reachable.
-        </p>
-      </div>
-    </div>
-  </div>
 
   <div class="ed-modal-backdrop" id="modalLookbook" aria-hidden="true" role="dialog" aria-labelledby="lookbookTitle">
     <div class="ed-modal ed-modal-wide ed-modal-wrap">
@@ -261,14 +236,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
-  <script>
-    // Same Netlify site: landing + /api/clearance share origin. Local: npm run dev on :3000.
-    window.AM_CLEARANCE_API =
-      window.AM_CLEARANCE_API ||
-      (window.location.port === "3000" || !window.location.hostname.match(/localhost|127\.0\.0\.1/)
-        ? window.location.origin + "/api/clearance"
-        : "http://127.0.0.1:3000/api/clearance");
-  </script>
-  <script src="assets/js/main.js?v=6"></script>
+  <script src="assets/js/main.js?v=9"></script>
 </body>
 </html>

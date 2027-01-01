@@ -136,10 +136,9 @@
 
   var clearanceApi =
     (typeof window !== 'undefined' && window.AM_CLEARANCE_API) ||
-    (window.location.port === '3000' ||
-    (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
-      ? window.location.origin + '/api/clearance'
-      : 'http://127.0.0.1:3000/api/clearance');
+    (window.location.hostname === 'bilalmdinoman.github.io'
+      ? 'https://african-mafia-desk.netlify.app/api/clearance'
+      : window.location.origin + '/api/clearance');
 
   var clearanceForm = document.getElementById('clearanceForm');
   if (clearanceForm) {
@@ -218,4 +217,48 @@
         });
     });
   }
+  function wireSmartMemberCtas() {
+    var preset = window.__AM_CTA__;
+    if (preset && preset.signedIn) {
+      document.querySelectorAll('.ed-cta-join').forEach(function (el) {
+        el.style.display = 'none';
+      });
+      return;
+    }
+    fetch('/api/auth/member-hint', { credentials: 'include' })
+      .then(function (res) {
+        return res.json();
+      })
+      .then(function (data) {
+        var signedIn = data && data.signedIn;
+        var cleared = data && data.cleared;
+        document.querySelectorAll('.ed-cta-join').forEach(function (el) {
+          el.style.display = signedIn ? 'none' : '';
+        });
+        document.querySelectorAll('.ed-cta-signin').forEach(function (el) {
+          if (signedIn) {
+            el.setAttribute('href', cleared ? '/app' : '/login');
+            var deskLabel = cleared
+              ? (el.getAttribute('data-label-desk') || 'Open desk')
+              : 'Sign in';
+            if (el.classList.contains('ed-nav-link')) {
+              var idx = el.querySelector('.ed-nav-index');
+              el.textContent = '';
+              if (idx) el.appendChild(idx);
+              el.appendChild(document.createTextNode(' ' + deskLabel));
+            } else {
+              el.textContent = deskLabel;
+            }
+          }
+        });
+        var tag = document.getElementById('edBuildTag');
+        if (tag && signedIn) {
+          tag.textContent = cleared
+            ? 'Member session · Open desk ready'
+            : 'Signed in · finish clearance to open desk';
+        }
+      })
+      .catch(function () {});
+  }
+  wireSmartMemberCtas();
 })();

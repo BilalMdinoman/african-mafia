@@ -1,4 +1,5 @@
 import type { GrokReportV1 } from "@/lib/intelligence/grok-report-schema";
+import { pruneWireActiveTokens } from "@/lib/intelligence/wire-prune";
 import { fetchDexMarketByMint } from "@/lib/market/dexscreener";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -81,6 +82,8 @@ export async function persistGrokReportV1(body: GrokReportV1): Promise<IngestRes
   if (repErr || !report) {
     return { ok: false, error: repErr?.message ?? "Report insert failed", status: 400 };
   }
+
+  await pruneWireActiveTokens().catch((e) => console.error("wire prune", e));
 
   return {
     ok: true,

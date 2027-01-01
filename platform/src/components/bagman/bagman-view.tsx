@@ -1,7 +1,7 @@
 "use client";
 
 import { TokenAvatar } from "@/components/night-wire/token-avatar";
-import { filterLedgerScope } from "@/lib/bagman/demo-ledger";
+import { filterLedgerScope } from "@/lib/bagman/ledger-scope";
 import { formatMoney, formatPriceUsd } from "@/lib/bagman/fx";
 import { buildMetrics, cumulativeRealisedSeries } from "@/lib/bagman/metrics";
 import type {
@@ -13,10 +13,18 @@ import type {
   FxQuote,
   OpenPosition,
 } from "@/lib/bagman/types";
-import { BagmanEquityChart } from "@/components/bagman/bagman-equity-chart";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Copy, Search, ShieldCheck } from "lucide-react";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+
+type DeskFlagRow = {
+  id: string;
+  mint: string;
+  symbol: string | null;
+  status: string;
+  note: string | null;
+  created_at: string;
+};
 
 const CURRENCY_KEY = "am-bagman-currency";
 
@@ -138,60 +146,26 @@ function filterChartRange(series: ChartPoint[], range: string) {
   return series.filter((p) => new Date(p.at).getTime() >= cut);
 }
 
-/** Smooth demo curve when sparse event points exist. */
-function enrichChartSeries(series: ChartPoint[]): ChartPoint[] {
-  if (series.length === 0) return series;
-  const sorted = [...series].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
-  const firstT = new Date(sorted[0]!.at).getTime();
-  const lastT = new Date(sorted[sorted.length - 1]!.at).getTime();
-  const span = Math.max(lastT - firstT, 86400000 * 5);
-  const steps = Math.min(28, Math.max(10, Math.ceil(span / 86400000)));
-  const out: ChartPoint[] = [];
-  let si = 0;
-  for (let i = 0; i <= steps; i++) {
-    const t = firstT + (span * i) / steps;
-    while (si < sorted.length - 2 && new Date(sorted[si + 1]!.at).getTime() < t) si++;
-    const a = sorted[si]!;
-    const b = sorted[Math.min(si + 1, sorted.length - 1)]!;
-    const ta = new Date(a.at).getTime();
-    const tb = new Date(b.at).getTime();
-    const ratio = tb === ta ? 0 : (t - ta) / (tb - ta);
-    const value = a.cumulativeRealisedUsd + (b.cumulativeRealisedUsd - a.cumulativeRealisedUsd) * ratio;
-    out.push({ at: new Date(t).toISOString(), cumulativeRealisedUsd: value });
-  }
-  return out;
-}
-
 function CumulativePnlChart({
   series,
   currency,
   fx,
   range,
-  demoMode,
-  showEmptyOverlay,
 }: {
   series: ChartPoint[];
   currency: DisplayCurrency;
   fx: FxQuote;
   range: string;
-  demoMode: boolean;
-  showEmptyOverlay: boolean;
 }) {
   const [hover, setHover] = useState<number | null>(null);
 
-  const filtered = useMemo(() => {
-    let rows = filterChartRange(series, range);
-    if (rows.length >= 2 && demoMode) rows = enrichChartSeries(rows);
-    return rows;
-  }, [series, range, demoMode]);
-
-  const plot = filtered.length >= 2 ? filtered : demoMode ? enrichChartSeries(series) : filtered;
+  const plot = useMemo(() => filterChartRange(series, range), [series, range]);
 
   if (plot.length < 2) {
     return (
       <div className="relative flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-white/[0.08] bg-white/[0.02]">
         <p className="px-4 text-center text-sm text-zinc-500">
-          Waiting for verified closes — cumulative P&amp;L will plot after wallet sync.
+          No demo curve — verified closes only. Chart appears after wallet sync and logged trades.
         </p>
       </div>
     );
@@ -219,11 +193,6 @@ function CumulativePnlChart({
 
   return (
     <div className="relative">
-      {showEmptyOverlay ? (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-[#0B0D12]/70 backdrop-blur-[2px]">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">No live history</p>
-        </div>
-      ) : null}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
           Cumulative realised P&amp;L · {currency}
@@ -451,6 +420,14 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
   const [expandedPos, setExpandedPos] = useState<string | null>(null);
   const [expandedClosed, setExpandedClosed] = useState<string | null>(null);
   const [sort, setSort] = useState<"pair" | "pnl">("pair");
+  const [deskFlags, setDeskFlags] = useState<DeskFlagRow[]>([]);
+
+  useEffect(() => {
+    void fetch("/api/bagman/flags")
+      .then((r) => r.json())
+      .then((d: { flags?: DeskFlagRow[] }) => setDeskFlags(d.flags ?? []))
+      .catch(() => setDeskFlags([]));
+  }, []);
 
   const scoped = useMemo(() => filterLedgerScope(ledger, scope), [ledger, scope]);
   const metrics = useMemo(
@@ -511,15 +488,13 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
   const winRateDisplay =
     metrics.winRatePct === null ? "—" : `${metrics.winRatePct.toFixed(1)}%`;
 
-  const fxLabel = fx.unavailable ? "FX: DEMO" : "FX: LIVE";
+  const fxLabel = fx.unavailable ? "FX: offline" : "FX: LIVE";
 
   const riskLabel = metrics.deskRisk.status.replace(/_/g, " ");
   const riskGlow =
     metrics.deskRisk.status === "CLEAR"
       ? "shadow-[0_0_16px_-4px_var(--desk-accent-glow)] border-[var(--desk-accent-border)] text-[var(--desk-accent-text)]"
       : "shadow-[0_0_16px_-6px_rgba(245,158,11,0.45)] border-amber-400/35 text-amber-200";
-
-  const chartEmptyLive = ledger.source === "database" && chartSeries.length < 2;
 
   return (
     <motion.div layout className="mx-auto w-full max-w-[1600px] space-y-6">
@@ -599,6 +574,31 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
           </button>
         </div>
       </motion.div>
+
+      {deskFlags.length > 0 ? (
+        <section className={`${BENTO} p-4`}>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-amber-200/90">
+            Night Wire → Bagman queue
+          </p>
+          <ul className="mt-3 space-y-2">
+            {deskFlags.slice(0, 8).map((f) => (
+              <li
+                key={f.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/15 bg-amber-500/[0.04] px-3 py-2"
+              >
+                <span className="font-mono text-sm text-zinc-100">{f.symbol ?? "TOKEN"}</span>
+                <span className="font-mono text-[10px] text-zinc-500">{f.mint.slice(0, 10)}…</span>
+                <span className="rounded-full border border-amber-500/30 px-2 py-0.5 font-mono text-[9px] uppercase text-amber-100">
+                  {f.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[10px] text-zinc-600">
+            Flagged from Night Wire token drawer — review before opening ledger size.
+          </p>
+        </section>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <article className={KPI_CARD}>
@@ -709,6 +709,13 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
               </tr>
             </thead>
             <tbody>
+              {openRows.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="px-5 py-10 text-center text-sm text-zinc-500">
+                    No open positions — verified trades will appear here after wallet sync.
+                  </td>
+                </tr>
+              ) : null}
               {openRows.map((row) => {
                 const pnlPct = openRowPnlPct(row);
                 const expanded = expandedPos === row.id;
@@ -792,6 +799,9 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
         </div>
 
         <div className="space-y-2 p-3 md:hidden">
+          {openRows.length === 0 ? (
+            <p className="px-2 py-8 text-center text-sm text-zinc-500">No open positions yet.</p>
+          ) : null}
           {openRows.map((row) => {
             const pnlPct = openRowPnlPct(row);
             const expanded = expandedPos === row.id;
@@ -852,14 +862,7 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
             ))}
           </div>
         </div>
-        <BagmanEquityChart
-          currency={currency}
-          fx={fx}
-          range={chartRange}
-          onRangeChange={setChartRange}
-          scope={scope}
-          demoMode={ledger.source === "demonstration"}
-        />
+        <CumulativePnlChart series={chartSeries} currency={currency} fx={fx} range={chartRange} />
       </section>
 
       <section className={BENTO}>
@@ -868,7 +871,7 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
             Recent trade history
           </h2>
           <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-zinc-600">
-            Completed · PYTH · NUIT · MOB
+            Verified closes from the desk ledger
           </p>
         </motion.div>
 
@@ -888,6 +891,13 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
               </tr>
             </thead>
             <tbody>
+              {closedRows.length === 0 ? (
+                <tr>
+                  <td colSpan={9} className="px-5 py-10 text-center text-sm text-zinc-500">
+                    No completed trades yet.
+                  </td>
+                </tr>
+              ) : null}
               {closedRows.map((row) => {
                 const expanded = expandedClosed === row.id;
                 return (
@@ -965,6 +975,9 @@ export function BagmanView({ ledger, fx: initialFx, savedCurrency }: Props) {
         </div>
 
         <div className="space-y-2 p-3 md:hidden">
+          {closedRows.length === 0 ? (
+            <p className="px-2 py-8 text-center text-sm text-zinc-500">No completed trades yet.</p>
+          ) : null}
           {closedRows.map((row) => {
             const expanded = expandedClosed === row.id;
             return (

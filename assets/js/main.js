@@ -136,10 +136,9 @@
 
   var clearanceApi =
     (typeof window !== 'undefined' && window.AM_CLEARANCE_API) ||
-    (window.location.port === '3000' ||
-    (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1')
-      ? window.location.origin + '/api/clearance'
-      : 'http://127.0.0.1:3000/api/clearance');
+    (window.location.hostname === 'bilalmdinoman.github.io'
+      ? 'https://african-mafia-desk.netlify.app/api/clearance'
+      : window.location.origin + '/api/clearance');
 
   var clearanceForm = document.getElementById('clearanceForm');
   if (clearanceForm) {

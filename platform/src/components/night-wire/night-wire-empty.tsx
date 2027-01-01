@@ -5,7 +5,8 @@ export function NightWireEmpty() {
       <h2 className="mt-2 text-lg font-medium text-zinc-100">No live reports yet</h2>
       <p className="mt-2 text-sm text-zinc-500">
         When Grok submits a token report to the ingest API, it will appear here with live DexScreener
-        numbers.
+        numbers. Members can also use{" "}
+        <code className="text-zinc-400">GET /api/reports</code> while signed in.
       </p>
     </div>
   );

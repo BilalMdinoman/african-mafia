@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { OhlcBar } from "@/lib/demo-data";
+import type { OhlcBar } from "@/lib/wire/types";
 import { useMemo, useRef, useState } from "react";
 
 const TIMEFRAMES = ["5M", "15M", "1H", "4H", "1D"] as const;
@@ -23,8 +23,10 @@ function formatAxis(p: number) {
 
 export function CandlestickChart({
   seriesByTf,
+  liveTick = 0,
 }: {
   seriesByTf: Record<ChartTf, OhlcBar[]>;
+  liveTick?: number;
 }) {
   const [tf, setTf] = useState<ChartTf>("1H");
   const [hover, setHover] = useState<{
@@ -178,8 +180,10 @@ export function CandlestickChart({
               strokeWidth="0.15"
             />
           ))}
-          {layout.candles.map((c, i) => (
-            <g key={i}>
+          {layout.candles.map((c, i) => {
+            const isLast = i === layout.candles.length - 1;
+            return (
+            <g key={isLast ? `last-${liveTick}-${i}` : i}>
               <line
                 x1={c.x + c.w / 2}
                 x2={c.x + c.w / 2}
@@ -188,14 +192,26 @@ export function CandlestickChart({
                 stroke={c.up ? "#34d399" : "#fb7185"}
                 strokeWidth="0.25"
               />
-              <rect
-                x={c.x}
-                y={c.bodyTop}
-                width={c.w}
-                height={c.bodyH}
-                fill={c.up ? "#34d399" : "#fb7185"}
-                opacity={0.92}
-              />
+              {isLast ? (
+                <motion.rect
+                  animate={{ opacity: [0.75, 1, 0.92] }}
+                  transition={{ duration: 0.45 }}
+                  x={c.x}
+                  y={c.bodyTop}
+                  width={c.w}
+                  height={c.bodyH}
+                  fill={c.up ? "#34d399" : "#fb7185"}
+                />
+              ) : (
+                <rect
+                  x={c.x}
+                  y={c.bodyTop}
+                  width={c.w}
+                  height={c.bodyH}
+                  fill={c.up ? "#34d399" : "#fb7185"}
+                  opacity={0.92}
+                />
+              )}
               <rect
                 x={c.volX}
                 y={layout.chartH + 2 + (layout.volH - c.volH)}
@@ -204,7 +220,8 @@ export function CandlestickChart({
                 fill={c.up ? "rgba(52,211,153,0.35)" : "rgba(251,113,133,0.35)"}
               />
             </g>
-          ))}
+          );
+          })}
           {hover ? (
             <line
               x1={(hover.idx + 0.5) * layout.barW}

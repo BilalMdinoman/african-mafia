@@ -25,11 +25,20 @@ export function operatorHeaderTitle(op: DeskOperator): string {
   return `${name} · ${standing}`;
 }
 
+/** Label stored on cult_messages — username/display only, no @ prefix. */
+export function operatorCultAuthorLabel(op: DeskOperator): string {
+  const user = op.username?.trim();
+  if (user) return user.replace(/^@+/, "");
+  const display = op.displayName?.trim();
+  if (display) return display;
+  return op.email?.split("@")[0] || "Member";
+}
+
+/** Composer chrome (can still say "You"). */
 export function operatorCultName(op: DeskOperator): string {
-  const name = op.displayName?.trim() || op.email?.split("@")[0] || "You";
-  if (op.membershipNumber) return `You · #${op.membershipNumber}`;
-  if (op.username) return `You · @${op.username}`;
-  return `You · ${name}`;
+  const call = operatorCultAuthorLabel(op);
+  if (op.membershipNumber) return `You · ${call}`;
+  return `You · ${call}`;
 }
 
 export function operatorBadge(op: DeskOperator): string {

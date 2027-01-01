@@ -66,6 +66,28 @@ body.editorial {
   left: 12px;
 }
 
+.ed-header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+}
+
+.ed-header-signin {
+  text-decoration: none;
+  color: var(--am-ink);
+  white-space: nowrap;
+}
+
+.ed-header-signin:hover {
+  color: var(--am-gold);
+}
+
+@media (max-width: 720px) {
+  .ed-header-signin {
+    display: none;
+  }
+}
+
 .ed-header {
   position: fixed;
   inset: 0 0 auto;

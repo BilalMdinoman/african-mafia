@@ -11,7 +11,8 @@
     "build:only": "node scripts/guard-no-parallel-dev.mjs && next build",
     "build:netlify": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "pwa:assets": "node scripts/generate-pwa-assets.mjs"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.26",
@@ -36,6 +37,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.9",
+    "png-to-ico": "^3.0.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "typescript": "5.9.3"
   },

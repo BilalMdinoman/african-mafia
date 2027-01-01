@@ -1,15 +1,7 @@
 "use client";
 
-import type { FeedItem } from "@/lib/demo-data";
+import type { FeedItem, SocialClubData } from "@/lib/social-club/types";
 import { motion } from "framer-motion";
-
-export type SocialClubDemo = {
-  regime: { value: string; hint: string; tone: "positive" | "caution" | "risk" | "neutral" };
-  intake: { value: string; hint: string; tone: "positive" | "caution" | "risk" | "neutral" };
-  members: { value: string; hint: string; tone: "positive" | "caution" | "risk" | "neutral" };
-  health: { value: string; hint: string; tone: "positive" | "caution" | "risk" | "neutral" };
-  feed: FeedItem[];
-};
 
 const glassCard =
   "rounded-2xl border border-white/[0.07] bg-[#11131A]/80 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]";
@@ -136,7 +128,7 @@ function FeedTimelineRow({ item, isLast }: { item: FeedItem; isLast?: boolean })
   );
 }
 
-export function SocialClubObsidianView({ data: d }: { data: SocialClubDemo }) {
+export function SocialClubObsidianView({ data: d }: { data: SocialClubData }) {
   const kpis = [
     {
       label: "Solana regime",
@@ -191,14 +183,23 @@ export function SocialClubObsidianView({ data: d }: { data: SocialClubDemo }) {
               OPERATIONAL FEED
             </h2>
             <span className="font-mono text-xs uppercase tracking-wider text-zinc-500">
-              LAST 4 EVENTS
+              {d.feed.length > 0 ? `LAST ${d.feed.length} EVENTS` : "LIVE FEED"}
             </span>
           </div>
-          <motion.ul variants={stagger} className="space-y-3">
-            {d.feed.map((item, index) => (
-              <FeedTimelineRow key={item.id} item={item} isLast={index === d.feed.length - 1} />
-            ))}
-          </motion.ul>
+          {d.feed.length === 0 ? (
+            <div className={`${glassCard} px-5 py-8 text-center`}>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-emerald-400/80">No events yet</p>
+              <p className="mt-2 text-sm text-zinc-500">
+                Ingest activity from Grok and house operations will appear here in real time.
+              </p>
+            </div>
+          ) : (
+            <motion.ul variants={stagger} className="space-y-3">
+              {d.feed.map((item, index) => (
+                <FeedTimelineRow key={item.id} item={item} isLast={index === d.feed.length - 1} />
+              ))}
+            </motion.ul>
+          )}
         </motion.section>
       </motion.div>
     </div>

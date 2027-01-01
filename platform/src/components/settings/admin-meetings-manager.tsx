@@ -177,7 +177,13 @@ function Checkbox({
   );
 }
 
-export function AdminMeetingsManager({ defaultHostId }: { defaultHostId: string }) {
+export function AdminMeetingsManager({
+  defaultHostId,
+  embedded = false,
+}: {
+  defaultHostId: string;
+  embedded?: boolean;
+}) {
   const [hosts, setHosts] = useState<Host[]>([]);
   const [meetings, setMeetings] = useState<MeetingListRow[]>([]);
   const [editId, setEditId] = useState<string | null>(null);
@@ -305,28 +311,39 @@ export function AdminMeetingsManager({ defaultHostId }: { defaultHostId: string 
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/app/settings/admin"
-            className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 hover:text-[var(--am-gold)]"
+      {!embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <Link
+              href="/app/admin"
+              className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 hover:text-[var(--am-gold)]"
+            >
+              ← Founder desk
+            </Link>
+            <h1 className="mt-2 text-xl font-medium text-zinc-100">Meetings management</h1>
+            <p className="mt-1 max-w-xl text-sm text-zinc-500">
+              Create and manage private desk meetings. Members use the camera button in the header to join.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={resetCreate}
+            className="rounded-full border border-white/[0.1] px-4 py-2 font-mono text-[10px] uppercase text-zinc-400"
           >
-            ← Admin home
-          </Link>
-          <h1 className="mt-2 text-xl font-medium text-zinc-100">Meetings management</h1>
-          <p className="mt-1 max-w-xl text-sm text-zinc-500">
-            Create and manage private desk meetings. Members use the camera button in the header to join.
-            Guest invites and LiveKit video are the next build steps.
-          </p>
+            New meeting
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={resetCreate}
-          className="rounded-full border border-white/[0.1] px-4 py-2 font-mono text-[10px] uppercase text-zinc-400"
-        >
-          New meeting
-        </button>
-      </div>
+      ) : (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={resetCreate}
+            className="rounded-full border border-[var(--am-gold)]/40 bg-[var(--am-gold)]/10 px-4 py-2 font-mono text-[10px] uppercase text-[var(--am-gold)]"
+          >
+            Create meeting +
+          </button>
+        </div>
+      )}
 
       <form onSubmit={(e) => void save(e)} className="space-y-6 rounded-2xl border border-white/[0.08] p-5">
         <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--am-gold)]">
