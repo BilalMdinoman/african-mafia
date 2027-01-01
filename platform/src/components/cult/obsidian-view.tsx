@@ -999,7 +999,7 @@ export function CultObsidianView() {
 
           <div
             ref={feedRef}
-            className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4"
+            className="min-h-0 w-full min-w-0 max-w-full flex-1 space-y-4 overflow-x-clip overflow-y-auto px-3 py-4 sm:px-4"
           >
             {visibleMessages.length === 0 ? (
               <div className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-6 py-10 text-center">
@@ -1030,7 +1030,7 @@ export function CultObsidianView() {
                   onMouseEnter={() => setHoverMsg(msg.id)}
                   onMouseLeave={() => setHoverMsg(null)}
                   onClick={() => setTappedMsg((id) => (id === msg.id ? null : msg.id))}
-                  className={`group relative flex w-full min-w-0 max-w-full gap-3 ${
+                  className={`group relative flex w-full min-w-0 max-w-full items-start gap-2 ${
                     alignYou ? "flex-row-reverse" : ""
                   }`}
                 >
@@ -1049,11 +1049,9 @@ export function CultObsidianView() {
                   />
 
                   <div
-                    className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${
-                      alignYou
-                        ? "max-w-[calc(100%-3rem)] items-end sm:max-w-[min(100%,520px)]"
-                        : "max-w-[calc(100%-3rem)] sm:max-w-[min(100%,520px)]"
-                    }`}
+                    className={`relative flex min-w-0 max-w-full flex-1 flex-col overflow-hidden ${
+                      alignYou ? "items-end" : ""
+                    } sm:max-w-[min(100%,520px)]`}
                   >
                     <AnimatePresence>
                       {showActions ? (
@@ -1195,7 +1193,7 @@ export function CultObsidianView() {
                     </div>
 
                     <div
-                      className={`mt-1.5 w-full max-w-full min-w-0 overflow-hidden break-words rounded-2xl border px-3.5 py-2.5 [overflow-wrap:anywhere] ${
+                      className={`cult-bubble-prose mt-1.5 w-full max-w-full min-w-0 overflow-hidden break-words rounded-2xl border px-3.5 py-2.5 [overflow-wrap:anywhere] [word-break:break-word] ${
                         isAi
                           ? "border-violet-500/35 bg-gradient-to-br from-violet-500/[0.08] to-cyan-500/[0.06] shadow-[0_0_32px_-12px_rgba(139,92,246,0.45)]"
                           : alignYou
@@ -1219,22 +1217,29 @@ export function CultObsidianView() {
                       ) : null}
 
                       {isAi ? (
-                        <div>
-                          <span className="mb-2 inline-flex items-center gap-1 rounded-md border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-violet-200">
-                            <Sparkles className="h-3 w-3" />
+                        <div className="min-w-0 max-w-full overflow-hidden [overflow-wrap:anywhere] [word-break:break-word]">
+                          <span className="mb-2 inline-flex max-w-full flex-wrap items-center gap-1 rounded-md border border-violet-400/30 bg-violet-500/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-violet-200">
+                            <Sparkles className="h-3 w-3 shrink-0" />
                             REY · House Companion
                           </span>
                           {msg.grokBullets && msg.grokBullets.length > 0 ? (
-                            <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-zinc-200">
+                            <ul className="mt-2 min-w-0 max-w-full space-y-1.5 text-sm leading-relaxed text-zinc-200">
                               {msg.grokBullets.map((b, bi) => (
-                                <li key={`${msg.id}-b-${bi}`} className="flex gap-2">
-                                  <span className="text-cyan-400/80">•</span>
-                                  <span>{b}</span>
+                                <li
+                                  key={`${msg.id}-b-${bi}`}
+                                  className="flex min-w-0 max-w-full gap-2"
+                                >
+                                  <span className="shrink-0 text-cyan-400/80">•</span>
+                                  <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere] [word-break:break-word]">
+                                    {b}
+                                  </span>
                                 </li>
                               ))}
                             </ul>
                           ) : (
-                            <p className="mt-2 text-sm text-zinc-400">Streaming…</p>
+                            <p className="mt-2 break-words text-sm text-zinc-400 [overflow-wrap:anywhere] [word-break:break-word]">
+                              Streaming…
+                            </p>
                           )}
                         </div>
                       ) : msg.kind === "image" && msg.imageUrl ? (
@@ -1257,7 +1262,7 @@ export function CultObsidianView() {
                           audioSrc={msg.voiceUrl}
                         />
                       ) : (
-                        <p className="text-sm leading-relaxed break-words text-zinc-200 [overflow-wrap:anywhere]">
+                        <p className="text-sm leading-relaxed break-words text-zinc-200 [overflow-wrap:anywhere] [word-break:break-word]">
                           {msg.text}
                         </p>
                       )}
@@ -1307,9 +1312,9 @@ export function CultObsidianView() {
 
           {/* Composer */}
           <footer
-            className="cult-composer-safe z-20 shrink-0 border-t border-white/[0.06] bg-[#0B0D12]/95 p-3 backdrop-blur-md sm:p-4"
+            className="cult-composer-safe z-20 shrink-0 border-t border-white/[0.06] bg-[#0B0D12]/95 p-3 pb-14 backdrop-blur-md sm:p-4 sm:pb-4"
             style={{
-              paddingBottom: `max(${12 + keyboardInset}px, env(safe-area-inset-bottom))`,
+              paddingBottom: `max(${48 + keyboardInset}px, calc(env(safe-area-inset-bottom) + 2.75rem))`,
             }}
           >
             <AnimatePresence>

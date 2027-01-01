@@ -103,16 +103,33 @@ body {
 
 /* Netlify injects a floating badge on some plans — keep it off the Cult composer */
 a[href*="utm_source=netlify-badge"],
+a[href*="netlify.com"][href*="badge"],
 .netlify-badge,
+[class*="netlify-badge"],
+iframe[title*="Netlify"],
 [id*="netlify-badge"],
-[data-netlify-site-id] {
+[data-netlify-site-id],
+[data-netlify-deploy-id] {
   display: none !important;
   pointer-events: none !important;
   visibility: hidden !important;
 }
 
+.cult-bubble-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cult-bubble-prose code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .cult-composer-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(2.75rem, env(safe-area-inset-bottom));
 }
 
 .desk-shell-main {
