@@ -726,7 +726,7 @@ export function CultObsidianView() {
       setVoiceError("Note too long — keep it under ~45 seconds.");
       return;
     }
-  try {
+    try {
       const dataUrl = await blobToDataUrl(blob);
       await persistMessage({
         authorLabel: youAuthorLabel,
@@ -892,7 +892,7 @@ export function CultObsidianView() {
   );
 
   return (
-    <div className="-mx-4 -mt-2 w-full max-w-[1600px] md:-mx-8">
+    <div className="-mx-4 -mt-2 w-full max-w-[1600px] overflow-x-hidden md:-mx-8">
       <div className={BENTO_SHELL}>
         <aside className="hidden w-56 shrink-0 flex-col border-r border-white/[0.06] lg:flex">
           {channelList}
@@ -1030,7 +1030,9 @@ export function CultObsidianView() {
                   onMouseEnter={() => setHoverMsg(msg.id)}
                   onMouseLeave={() => setHoverMsg(null)}
                   onClick={() => setTappedMsg((id) => (id === msg.id ? null : msg.id))}
-                  className={`group relative flex gap-3 ${alignYou ? "flex-row-reverse" : ""}`}
+                  className={`group relative flex w-full min-w-0 max-w-full gap-3 ${
+                    alignYou ? "flex-row-reverse" : ""
+                  }`}
                 >
                   <MemberAvatar
                     label={alignYou ? "ADMIN" : isAi ? "REY" : style.badge}
@@ -1046,7 +1048,13 @@ export function CultObsidianView() {
                     imageUrl={alignYou ? operator.avatarUrl : isAi ? REY_AVATAR : null}
                   />
 
-                  <div className={`relative max-w-[min(100%,520px)] ${alignYou ? "items-end" : ""}`}>
+                  <div
+                    className={`relative flex min-w-0 flex-1 flex-col overflow-hidden ${
+                      alignYou
+                        ? "max-w-[calc(100%-3rem)] items-end sm:max-w-[min(100%,520px)]"
+                        : "max-w-[calc(100%-3rem)] sm:max-w-[min(100%,520px)]"
+                    }`}
+                  >
                     <AnimatePresence>
                       {showActions ? (
                         <motion.div
@@ -1173,11 +1181,11 @@ export function CultObsidianView() {
                     ) : null}
 
                     <div
-                      className={`flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider ${
+                      className={`flex min-w-0 max-w-full flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider ${
                         alignYou ? "justify-end" : ""
                       }`}
                     >
-                      <span className="text-[var(--desk-text)]">
+                      <span className="max-w-full truncate text-[var(--desk-text)]">
                         {alignYou ? youAuthorLabel : msg.author}
                       </span>
                       <span className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[9px] uppercase text-zinc-500">
@@ -1187,7 +1195,7 @@ export function CultObsidianView() {
                     </div>
 
                     <div
-                      className={`mt-1.5 rounded-2xl border px-3.5 py-2.5 ${
+                      className={`mt-1.5 w-full max-w-full min-w-0 overflow-hidden break-words rounded-2xl border px-3.5 py-2.5 [overflow-wrap:anywhere] ${
                         isAi
                           ? "border-violet-500/35 bg-gradient-to-br from-violet-500/[0.08] to-cyan-500/[0.06] shadow-[0_0_32px_-12px_rgba(139,92,246,0.45)]"
                           : alignYou
@@ -1197,14 +1205,16 @@ export function CultObsidianView() {
                     >
                       {msg.replyTo ? (
                         <div
-                          className={`mb-2 flex gap-2 border-l-2 border-emerald-500/40 pl-2 text-xs text-zinc-500 ${
+                          className={`mb-2 flex min-w-0 max-w-full gap-2 overflow-hidden border-l-2 border-emerald-500/40 pl-2 text-xs text-zinc-500 ${
                             alignYou ? "border-emerald-400/50" : ""
                           }`}
                         >
-                          <span className="font-mono text-[10px] text-zinc-600">
+                          <span className="shrink-0 font-mono text-[10px] text-zinc-600">
                             {msg.replyTo.author}
                           </span>
-                          <span className="truncate">{msg.replyTo.preview}</span>
+                          <span className="min-w-0 flex-1 line-clamp-2 break-words [overflow-wrap:anywhere]">
+                            {msg.replyTo.preview}
+                          </span>
                         </div>
                       ) : null}
 
@@ -1247,7 +1257,9 @@ export function CultObsidianView() {
                           audioSrc={msg.voiceUrl}
                         />
                       ) : (
-                        <p className="text-sm leading-relaxed text-zinc-200">{msg.text}</p>
+                        <p className="text-sm leading-relaxed break-words text-zinc-200 [overflow-wrap:anywhere]">
+                          {msg.text}
+                        </p>
                       )}
 
                       {msg.text && msg.kind === "image" ? (
