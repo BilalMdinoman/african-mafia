@@ -24,6 +24,9 @@ export type CultMessageUi = {
   grokBullets?: string[];
   replyTo?: { id: string; author: string; preview: string };
   imageUrl?: string;
+  /** Audio data URL or HTTPS URL (stored in image_url for voice kind). */
+  voiceUrl?: string;
+  voiceSecs?: number;
   reactions?: Record<string, number>;
 };
 
@@ -42,6 +45,11 @@ export function mapRowToUi(row: CultMessageRow, viewerId: string): CultMessageUi
         author: normalizeAuthorLabel(row.reply_to.author),
       }
     : undefined;
+  const voiceSecs =
+    row.kind === "voice"
+      ? Number(row.body.match(/(\d+)s/)?.[1]) || undefined
+      : undefined;
+  const voiceUrl = row.kind === "voice" ? row.image_url ?? undefined : undefined;
   return {
     id: row.id,
     author,
@@ -51,7 +59,9 @@ export function mapRowToUi(row: CultMessageRow, viewerId: string): CultMessageUi
     isYou,
     grokBullets: row.grok_bullets ?? undefined,
     replyTo,
-    imageUrl: row.image_url ?? undefined,
+    imageUrl: row.kind === "image" ? row.image_url ?? undefined : undefined,
+    voiceUrl,
+    voiceSecs,
     reactions: row.reactions ?? undefined,
   };
 }

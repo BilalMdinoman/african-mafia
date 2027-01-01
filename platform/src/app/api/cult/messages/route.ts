@@ -40,7 +40,19 @@ const postSchema = z.object({
     .optional()
     .nullable(),
   grokBullets: z.array(z.string()).optional(),
-  imageUrl: z.string().url().optional().nullable(),
+  imageUrl: z
+    .string()
+    .max(900_000)
+    .refine(
+      (v) =>
+        v.startsWith("https://") ||
+        v.startsWith("http://") ||
+        v.startsWith("data:audio/") ||
+        v.startsWith("data:image/"),
+      { message: "Invalid media URL" },
+    )
+    .optional()
+    .nullable(),
 });
 
 export async function POST(request: Request) {

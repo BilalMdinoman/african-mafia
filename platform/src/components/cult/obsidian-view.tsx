@@ -28,12 +28,14 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { detectReyInvoke } from "@/lib/cult/rey/triggers";
 import { useCultPersistence } from "./use-cult-persistence";
+import { useVisualViewportInset } from "./use-visual-viewport-inset";
+import { blobToDataUrl, pickVoiceMimeType } from "@/lib/cult/voice-recorder";
 
 const AI_AUTHOR = "REY";
 const REY_AVATAR = "/rey-avatar.svg";
 
 const BENTO_SHELL =
-  "flex h-[calc(100vh-88px)] min-h-[420px] max-w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[var(--desk-bg-elevated)]/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md";
+  "flex min-h-[320px] max-w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[var(--desk-bg-elevated)]/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md max-h-[calc(var(--am-vvh,100dvh)-5.5rem)] h-[calc(var(--am-vvh,100dvh)-5.5rem)] min-h-0";
 
 type DeskChannel = { id: string; label: string; custom?: boolean };
 
@@ -61,6 +63,7 @@ type CultMessage = {
   grokBullets?: string[];
   replyTo?: { id: string; author: string; preview: string };
   imageUrl?: string;
+  voiceUrl?: string;
   voiceSecs?: number;
   reactions?: Record<string, number>;
 };
@@ -141,31 +144,80 @@ function VoiceWaveform({ playing }: { playing: boolean }) {
   );
 }
 
-function VoiceBubble({ secs, id }: { secs: number; id: string }) {
+function VoiceBubble({
+  secs,
+  id,
+  audioSrc,
+}: {
+  secs: number;
+  id: string;
+  audioSrc?: string;
+}) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [pos, setPos] = useState(0);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!playing) return;
-    const t = setInterval(() => setTick((x) => (x >= secs ? 0 : x + 1)), 1000);
-    return () => clearInterval(t);
-  }, [playing, secs]);
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onTime = () => setPos(Math.floor(audio.currentTime));
+    const onEnded = () => {
+      setPlaying(false);
+      setPos(0);
+    };
+    const onErr = () => setErr("Could not play this note");
+    audio.addEventListener("timeupdate", onTime);
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onErr);
+    return () => {
+      audio.removeEventListener("timeupdate", onTime);
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onErr);
+    };
+  }, [audioSrc]);
 
-  const label = `0:${String(playing ? tick : secs).padStart(2, "0")}`;
+  const label = `0:${String(playing ? pos : secs).padStart(2, "0")}`;
+
+  async function togglePlay() {
+    if (!audioSrc) {
+      setErr("No audio attached");
+      return;
+    }
+    const audio = audioRef.current;
+    if (!audio) return;
+    setErr(null);
+    if (playing) {
+      audio.pause();
+      setPlaying(false);
+      return;
+    }
+    try {
+      await audio.play();
+      setPlaying(true);
+    } catch {
+      setErr("Tap again or check sound");
+      setPlaying(false);
+    }
+  }
 
   return (
-    <button
-      type="button"
-      onClick={() => setPlaying((p) => !p)}
-      className="flex w-full max-w-xs items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-left"
-      aria-label={`Voice note ${id}`}
-    >
-      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
-        {playing ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-      </span>
-      <VoiceWaveform playing={playing} />
-      <span className="font-mono text-[11px] tabular-nums text-zinc-400">{label}</span>
-    </button>
+    <div className="w-full max-w-xs">
+      {audioSrc ? <audio ref={audioRef} src={audioSrc} preload="metadata" className="hidden" /> : null}
+      <button
+        type="button"
+        onClick={() => void togglePlay()}
+        className="flex w-full items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-left"
+        aria-label={`Voice note ${id}`}
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+          {playing ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+        </span>
+        <VoiceWaveform playing={playing} />
+        <span className="font-mono text-[11px] tabular-nums text-zinc-400">{label}</span>
+      </button>
+      {err ? <p className="mt-1 font-mono text-[9px] text-amber-400/90">{err}</p> : null}
+    </div>
   );
 }
 
@@ -173,7 +225,7 @@ function ReyHighlightOverlay({ value }: { value: string }) {
   const parts = value.split(/(@rey)/gi);
   return (
     <div
-      className="pointer-events-none absolute inset-0 whitespace-pre-wrap break-words px-3 py-2 text-sm leading-relaxed text-[var(--desk-text,#F4F4F5)]"
+      className="pointer-events-none absolute inset-0 whitespace-pre-wrap break-words px-2 py-2 text-sm leading-relaxed text-[var(--desk-text,#F4F4F5)]"
       aria-hidden
     >
       {parts.map((part, i) =>
@@ -244,6 +296,11 @@ export function CultObsidianView() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [recSecs, setRecSecs] = useState(0);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceChunksRef = useRef<BlobPart[]>([]);
+  const voiceStreamRef = useRef<MediaStream | null>(null);
+  const { keyboardInset } = useVisualViewportInset();
   const [grokTyping, setGrokTyping] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
   const [pendingImage, setPendingImage] = useState<string | null>(null);
@@ -281,6 +338,87 @@ export function CultObsidianView() {
     const t = setInterval(() => setRecSecs((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [recording]);
+
+  useEffect(() => {
+    return () => {
+      mediaRecorderRef.current?.stop();
+      voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
+
+  const onDraftInput = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const el = e.target;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    setDraft(el.value);
+    requestAnimationFrame(() => {
+      const ta = textareaRef.current;
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`;
+      ta.selectionStart = start;
+      ta.selectionEnd = end;
+    });
+  }, []);
+
+  async function startVoiceRecording() {
+    setVoiceError(null);
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setVoiceError("Microphone not supported on this device.");
+      return;
+    }
+    if (typeof MediaRecorder === "undefined") {
+      setVoiceError("Voice notes need a newer browser (Chrome recommended).");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceStreamRef.current = stream;
+      const mime = pickVoiceMimeType();
+      const recorder = mime
+        ? new MediaRecorder(stream, { mimeType: mime })
+        : new MediaRecorder(stream);
+      voiceChunksRef.current = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) voiceChunksRef.current.push(ev.data);
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start(300);
+      setRecording(true);
+      setRecSecs(0);
+    } catch {
+      setVoiceError("Allow microphone access to record a voice note.");
+    }
+  }
+
+  function cancelVoiceRecording() {
+    const rec = mediaRecorderRef.current;
+    if (rec && rec.state !== "inactive") rec.stop();
+    mediaRecorderRef.current = null;
+    voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
+    voiceStreamRef.current = null;
+    voiceChunksRef.current = [];
+    setRecording(false);
+    setRecSecs(0);
+  }
+
+  async function finalizeVoiceBlob(): Promise<Blob | null> {
+    const rec = mediaRecorderRef.current;
+    if (!rec) return null;
+    return new Promise((resolve) => {
+      rec.onstop = () => {
+        const mime = rec.mimeType || pickVoiceMimeType() || "audio/webm";
+        const blob = new Blob(voiceChunksRef.current, { type: mime });
+        voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
+        voiceStreamRef.current = null;
+        mediaRecorderRef.current = null;
+        voiceChunksRef.current = [];
+        resolve(blob.size > 0 ? blob : null);
+      };
+      if (rec.state === "inactive") resolve(null);
+      else rec.stop();
+    });
+  }
 
   useEffect(() => {
     return () => {
@@ -574,15 +712,31 @@ export function CultObsidianView() {
     setReplyTo(null);
   }
 
-  function sendVoiceNote() {
-    const secs = Math.max(1, recSecs || 4);
-    void persistMessage({
-      authorLabel: youAuthorLabel,
-      body: `Voice note · ${secs}s`,
-      kind: "voice",
-    });
+  async function sendVoiceNote() {
+    const secs = Math.max(1, recSecs || 1);
+    setVoiceError(null);
+    const blob = await finalizeVoiceBlob();
     setRecording(false);
     setRecSecs(0);
+    if (!blob) {
+      setVoiceError("Recording was empty — try again.");
+      return;
+    }
+    if (blob.size > 700_000) {
+      setVoiceError("Note too long — keep it under ~45 seconds.");
+      return;
+    }
+  try {
+      const dataUrl = await blobToDataUrl(blob);
+      await persistMessage({
+        authorLabel: youAuthorLabel,
+        body: `Voice note · ${secs}s`,
+        kind: "voice",
+        imageUrl: dataUrl,
+      });
+    } catch {
+      setVoiceError("Could not save voice note.");
+    }
   }
 
   function onComposerKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -843,7 +997,10 @@ export function CultObsidianView() {
             </div>
           ) : null}
 
-          <div ref={feedRef} className="flex-1 space-y-4 overflow-y-auto px-3 py-4 sm:px-4">
+          <div
+            ref={feedRef}
+            className="min-h-0 flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4"
+          >
             {visibleMessages.length === 0 ? (
               <div className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.08] px-6 py-10 text-center">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -1083,8 +1240,12 @@ export function CultObsidianView() {
                             className="max-h-48 w-full object-cover transition hover:opacity-90"
                           />
                         </button>
-                      ) : msg.kind === "voice" && msg.voiceSecs ? (
-                        <VoiceBubble secs={msg.voiceSecs} id={msg.id} />
+                      ) : msg.kind === "voice" ? (
+                        <VoiceBubble
+                          secs={msg.voiceSecs ?? 1}
+                          id={msg.id}
+                          audioSrc={msg.voiceUrl}
+                        />
                       ) : (
                         <p className="text-sm leading-relaxed text-zinc-200">{msg.text}</p>
                       )}
@@ -1133,7 +1294,12 @@ export function CultObsidianView() {
           </div>
 
           {/* Composer */}
-          <footer className="border-t border-white/[0.06] bg-[#0B0D12]/50 p-3 sm:p-4">
+          <footer
+            className="cult-composer-safe z-20 shrink-0 border-t border-white/[0.06] bg-[#0B0D12]/95 p-3 backdrop-blur-md sm:p-4"
+            style={{
+              paddingBottom: `max(${12 + keyboardInset}px, env(safe-area-inset-bottom))`,
+            }}
+          >
             <AnimatePresence>
               {replyTo ? (
                 <motion.div
@@ -1202,10 +1368,7 @@ export function CultObsidianView() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setRecording(false);
-                    setRecSecs(0);
-                  }}
+                  onClick={cancelVoiceRecording}
                   className="text-zinc-500"
                 >
                   <X className="h-4 w-4" />
@@ -1213,7 +1376,11 @@ export function CultObsidianView() {
               </motion.div>
             ) : null}
 
-            <motion.div layout className="flex items-center gap-1 rounded-2xl border border-white/[0.08] bg-[var(--desk-surface)]/90 p-1.5 sm:gap-1.5">
+            {voiceError ? (
+              <p className="mb-2 font-mono text-[10px] text-amber-400/90">{voiceError}</p>
+            ) : null}
+
+            <div className="flex items-end gap-1 rounded-2xl border border-white/[0.08] bg-[var(--desk-surface)]/90 p-1.5 sm:gap-1.5">
               <input
                 ref={fileRef}
                 type="file"
@@ -1235,20 +1402,20 @@ export function CultObsidianView() {
                 <textarea
                   ref={textareaRef}
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+                  onChange={onDraftInput}
                   onKeyDown={onComposerKeyDown}
                   rows={1}
                   placeholder={`Message #${channelLabel} · @rey to chat with REY`}
-                  className="relative z-[1] max-h-32 w-full resize-none bg-transparent px-2 py-2 text-sm leading-relaxed text-transparent caret-[var(--desk-text)] placeholder:text-zinc-600 focus:outline-none"
+                  className="relative z-[1] max-h-40 w-full resize-none overflow-y-auto bg-transparent px-2 py-2 text-sm leading-relaxed text-transparent caret-[var(--desk-text)] placeholder:text-zinc-600 focus:outline-none"
                 />
               </div>
 
-              <motion.div layout className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1 pb-0.5">
                 <button
                   type="button"
                   onClick={() => {
-                    if (recording) sendVoiceNote();
-                    else setRecording(true);
+                    if (recording) void sendVoiceNote();
+                    else void startVoiceRecording();
                   }}
                   className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                     recording
@@ -1268,8 +1435,8 @@ export function CultObsidianView() {
                 >
                   <Send className="h-4 w-4" />
                 </motion.button>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
           </footer>
         </section>
 

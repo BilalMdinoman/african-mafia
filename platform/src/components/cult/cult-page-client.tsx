@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 
 function CultLoadingShell() {
   return (
-    <div className="flex h-[calc(100vh-88px)] min-h-[420px] items-center justify-center rounded-2xl border border-white/[0.07] bg-[var(--desk-bg-elevated)]/80">
+    <div className="flex h-[calc(var(--am-vvh,100dvh)-5.5rem)] min-h-[320px] items-center justify-center rounded-2xl border border-white/[0.07] bg-[var(--desk-bg-elevated)]/80">
       <p className="font-mono text-xs uppercase tracking-wider text-zinc-600">Loading comms…</p>
     </div>
   );

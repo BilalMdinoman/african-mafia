@@ -217,48 +217,56 @@
         });
     });
   }
+  function applyMemberCtas(signedIn, cleared) {
+    document.querySelectorAll('.ed-cta-join').forEach(function (el) {
+      el.style.display = signedIn ? 'none' : '';
+    });
+    document.querySelectorAll('.ed-cta-signin').forEach(function (el) {
+      var href = signedIn && cleared ? '/app' : '/login';
+      el.setAttribute('href', href);
+      var label = signedIn
+        ? cleared
+          ? el.getAttribute('data-label-desk') || 'Open desk'
+          : 'Sign in'
+        : 'Sign in';
+      if (el.classList.contains('ed-nav-link')) {
+        var idx = el.querySelector('.ed-nav-index');
+        el.textContent = '';
+        if (idx) el.appendChild(idx);
+        el.appendChild(document.createTextNode(' ' + label));
+      } else {
+        el.textContent = label;
+      }
+    });
+    var tag = document.getElementById('edBuildTag');
+    if (tag && signedIn) {
+      tag.textContent = cleared
+        ? 'Member session · Open desk ready'
+        : 'Signed in · finish clearance to open desk';
+    }
+  }
   function wireSmartMemberCtas() {
+    document.querySelectorAll('.ed-cta-signin').forEach(function (el) {
+      if (/\{\{[A-Z0-9_]+\}\}/.test(el.textContent)) el.textContent = 'Sign in';
+      if (el.getAttribute('href') && /\{\{/.test(el.getAttribute('href'))) {
+        el.setAttribute('href', '/login');
+      }
+    });
     var preset = window.__AM_CTA__;
-    if (preset && preset.signedIn) {
-      document.querySelectorAll('.ed-cta-join').forEach(function (el) {
-        el.style.display = 'none';
-      });
-      return;
+    if (preset && typeof preset.signedIn === 'boolean') {
+      applyMemberCtas(preset.signedIn, Boolean(preset.cleared));
+      if (preset.signedIn) return;
     }
     fetch('/api/auth/member-hint', { credentials: 'include' })
       .then(function (res) {
         return res.json();
       })
       .then(function (data) {
-        var signedIn = data && data.signedIn;
-        var cleared = data && data.cleared;
-        document.querySelectorAll('.ed-cta-join').forEach(function (el) {
-          el.style.display = signedIn ? 'none' : '';
-        });
-        document.querySelectorAll('.ed-cta-signin').forEach(function (el) {
-          if (signedIn) {
-            el.setAttribute('href', cleared ? '/app' : '/login');
-            var deskLabel = cleared
-              ? (el.getAttribute('data-label-desk') || 'Open desk')
-              : 'Sign in';
-            if (el.classList.contains('ed-nav-link')) {
-              var idx = el.querySelector('.ed-nav-index');
-              el.textContent = '';
-              if (idx) el.appendChild(idx);
-              el.appendChild(document.createTextNode(' ' + deskLabel));
-            } else {
-              el.textContent = deskLabel;
-            }
-          }
-        });
-        var tag = document.getElementById('edBuildTag');
-        if (tag && signedIn) {
-          tag.textContent = cleared
-            ? 'Member session · Open desk ready'
-            : 'Signed in · finish clearance to open desk';
-        }
+        applyMemberCtas(Boolean(data && data.signedIn), Boolean(data && data.cleared));
       })
-      .catch(function () {});
+      .catch(function () {
+        applyMemberCtas(false, false);
+      });
   }
   wireSmartMemberCtas();
 })();

@@ -101,6 +101,20 @@ body {
   letter-spacing: -0.02em;
 }
 
+/* Netlify injects a floating badge on some plans — keep it off the Cult composer */
+a[href*="utm_source=netlify-badge"],
+.netlify-badge,
+[id*="netlify-badge"],
+[data-netlify-site-id] {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+.cult-composer-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
 .desk-shell-main {
   background-image:
     linear-gradient(var(--am-hairline) 1px, transparent 1px),
